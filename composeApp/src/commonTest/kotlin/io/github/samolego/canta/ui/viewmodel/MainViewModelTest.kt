@@ -30,6 +30,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -93,6 +94,33 @@ class MainViewModelTest {
         main.onUninstallConfirmed(resetToFactory = true)
         assertEquals(listOf(listOf("com.a") to true), handler.uninstallCalls)
         assertEquals(MainDialog.Success(count = 1, isReinstall = false), main.dialog)
+    }
+
+    @Test
+    fun rejectedUninstallIsReportedEvenWhenSuccessDialogsAreHidden() = runVmTest {
+        settings.setHideSuccessDialog(true)
+        handler.failing += "com.b"
+        val (main, appList) = mainViewModel()
+        appList.selectedApps += "com.b"
+
+        main.applyToSelected(AppsType.INSTALLED)
+        main.onUninstallConfirmed(resetToFactory = false)
+
+        assertNotNull(main.dialog, "a rejected uninstall must be visible")
+        assertFalse(main.dialog is MainDialog.Success)
+    }
+
+    @Test
+    fun mixedUninstallDoesNotShowASuccessOnlyDialog() = runVmTest {
+        handler.failing += "com.b"
+        val (main, appList) = mainViewModel()
+        appList.selectedApps.addAll(listOf("com.a", "com.b"))
+
+        main.applyToSelected(AppsType.INSTALLED)
+        main.onUninstallConfirmed(resetToFactory = false)
+
+        assertNotNull(main.dialog)
+        assertFalse(main.dialog is MainDialog.Success, "the dialog must report the failed uninstall too")
     }
 
     @Test
