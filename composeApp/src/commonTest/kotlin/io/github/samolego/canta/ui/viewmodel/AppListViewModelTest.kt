@@ -53,7 +53,9 @@ class AppListViewModelTest {
         viewModel.loadApps().join()
         viewModel.selectedApps.addAll(listOf("com.a", "com.b"))
 
-        assertEquals(1, viewModel.applyToSelected(AppsType.INSTALLED))
+        val result = viewModel.applyToSelected(AppsType.INSTALLED)
+        assertEquals(1, result.succeeded)
+        assertEquals(listOf("com.b"), result.unconfirmedPackages)
 
         assertEquals(setOf("com.b"), viewModel.selectedApps.toSet(), "failed apps stay selected")
         assertEquals(
