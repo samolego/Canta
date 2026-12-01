@@ -24,6 +24,9 @@
     <string name="app_size">Rozmiar: %1$s</string>
     <string name="uninstall">Odinstaluj</string>
     <string name="reinstall">Zainstaluj ponownie</string>
+    <string name="uninstall_incomplete">Uninstall incomplete</string>
+    <string name="reinstall_incomplete">Reinstall incomplete</string>
+    <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
     <string name="only_system">Tylko aplikacje systemowe</string>
     <string name="no_apps_found">Nie znaleziono żadnych aplikacji</string>
     <string name="loading_apps">Ładowanie listy aplikacji</string>
