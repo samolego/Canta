@@ -24,6 +24,9 @@
     <string name="app_size">크기: %1$s</string>
     <string name="uninstall">제거</string>
     <string name="reinstall">재설치</string>
+    <string name="uninstall_incomplete">Uninstall incomplete</string>
+    <string name="reinstall_incomplete">Reinstall incomplete</string>
+    <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
     <string name="only_system">시스템 앱만</string>
     <string name="no_apps_found">앱을 찾을 수 없음</string>
     <string name="loading_apps">앱 불러오는 중</string>
