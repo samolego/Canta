@@ -24,9 +24,9 @@
     <string name="app_size">Tamaño: %1$s</string>
     <string name="uninstall">Desinstalar</string>
     <string name="reinstall">Reinstalar</string>
-    <string name="uninstall_incomplete">Uninstall incomplete</string>
-    <string name="reinstall_incomplete">Reinstall incomplete</string>
-    <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
+    <string name="uninstall_incomplete">Desinstalación incompleta</string>
+    <string name="reinstall_incomplete">Reinstalación incompleta</string>
+    <string name="unconfirmed_packages">Canta no pudo confirmar el resultado para estos paquetes:</string>
     <string name="only_system">Solo sistema</string>
     <string name="no_apps_found">Sin aplicaciones</string>
     <string name="loading_apps">Cargando las aplicaciones</string>
