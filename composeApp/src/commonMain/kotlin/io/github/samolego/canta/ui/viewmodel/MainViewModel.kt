@@ -26,6 +26,7 @@ import org.jetbrains.compose.resources.getString
 sealed interface MainDialog {
     data class ConfirmUninstall(val appCount: Int, val canResetToFactory: Boolean) : MainDialog
     data class Success(val count: Int, val isReinstall: Boolean) : MainDialog
+    data class OperationIncomplete(val succeeded: Int, val unconfirmedPackages: List<String>, val isReinstall: Boolean) : MainDialog
     data object ShizukuSetup : MainDialog
     data object ExplainBadges : MainDialog
     data class DeviceChooser(val devices: List<CantaDevice> = emptyList(), val isLoading: Boolean = false) : MainDialog
@@ -129,9 +130,19 @@ class MainViewModel(
     }
 
     private suspend fun apply(type: AppsType, resetToFactory: Boolean) {
-        val count = appList.applyToSelected(type, resetToFactory)
-        if (count > 0 && !settings.hideSuccessDialogFlow.first()) {
-            dialog = MainDialog.Success(count = count, isReinstall = type == AppsType.UNINSTALLED)
+        val summary = appList.applyToSelected(type, resetToFactory)
+        val isReinstall = type == AppsType.UNINSTALLED
+        when {
+            summary.unconfirmedPackages.isNotEmpty() -> {
+                dialog = MainDialog.OperationIncomplete(
+                    succeeded = summary.succeeded,
+                    unconfirmedPackages = summary.unconfirmedPackages,
+                    isReinstall = isReinstall,
+                )
+            }
+            summary.succeeded > 0 && !settings.hideSuccessDialogFlow.first() -> {
+                dialog = MainDialog.Success(count = summary.succeeded, isReinstall = isReinstall)
+            }
         }
     }
 

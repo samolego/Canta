@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.os.Parcel
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * An [IntentSender] that delivers its intent in-process, for receiving
@@ -43,5 +44,9 @@ internal class LocalIntentSender : Binder() {
 
     /** The delivered intent, or null if none arrived within [timeoutMs]. */
     fun await(timeoutMs: Long): Intent? =
-        runCatching { result.get(timeoutMs, TimeUnit.MILLISECONDS) }.getOrNull()
+        try {
+            result.get(timeoutMs, TimeUnit.MILLISECONDS)
+        } catch (_: TimeoutException) {
+            null
+        }
 }

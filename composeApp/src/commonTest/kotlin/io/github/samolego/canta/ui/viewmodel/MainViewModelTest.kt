@@ -96,6 +96,37 @@ class MainViewModelTest {
     }
 
     @Test
+    fun rejectedUninstallIsReportedEvenWhenSuccessDialogsAreHidden() = runVmTest {
+        settings.setHideSuccessDialog(true)
+        handler.failing += "com.b"
+        val (main, appList) = mainViewModel()
+        appList.selectedApps += "com.b"
+
+        main.applyToSelected(AppsType.INSTALLED)
+        main.onUninstallConfirmed(resetToFactory = false)
+
+        val result = assertIs<MainDialog.OperationIncomplete>(main.dialog)
+        assertEquals(0, result.succeeded)
+        assertEquals(listOf("com.b"), result.unconfirmedPackages)
+        assertFalse(result.isReinstall)
+    }
+
+    @Test
+    fun mixedUninstallDoesNotShowASuccessOnlyDialog() = runVmTest {
+        handler.failing += "com.b"
+        val (main, appList) = mainViewModel()
+        appList.selectedApps.addAll(listOf("com.a", "com.b"))
+
+        main.applyToSelected(AppsType.INSTALLED)
+        main.onUninstallConfirmed(resetToFactory = false)
+
+        val result = assertIs<MainDialog.OperationIncomplete>(main.dialog)
+        assertEquals(1, result.succeeded)
+        assertEquals(listOf("com.b"), result.unconfirmedPackages)
+        assertFalse(result.isReinstall)
+    }
+
+    @Test
     fun reinstallSkipsConfirmationAndHiddenSuccessDialogStaysHidden() = runVmTest {
         settings.setHideSuccessDialog(true)
         val (main, appList) = mainViewModel()

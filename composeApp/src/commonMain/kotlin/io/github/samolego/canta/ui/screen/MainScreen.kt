@@ -46,6 +46,7 @@ import io.github.samolego.canta.ui.component.fab.PresetEditFAB
 import io.github.samolego.canta.ui.dialog.DeviceChooserDialog
 import io.github.samolego.canta.ui.dialog.ExplainBadgesDialog
 import io.github.samolego.canta.ui.dialog.NoWarrantyDialog
+import io.github.samolego.canta.ui.dialog.OperationIncompleteDialog
 import io.github.samolego.canta.ui.dialog.ShizukuRequirementDialog
 import io.github.samolego.canta.ui.dialog.SuccessDialog
 import io.github.samolego.canta.ui.dialog.UninstallAppsDialog
@@ -210,6 +211,12 @@ private fun MainDialogs(
         is MainDialog.Success -> SuccessDialog(
             platform = platform,
             count = dialog.count,
+            isReinstall = dialog.isReinstall,
+            onDismissRequest = mainViewModel::dismissDialog,
+        )
+        is MainDialog.OperationIncomplete -> OperationIncompleteDialog(
+            succeeded = dialog.succeeded,
+            unconfirmedPackages = dialog.unconfirmedPackages,
             isReinstall = dialog.isReinstall,
             onDismissRequest = mainViewModel::dismissDialog,
         )
