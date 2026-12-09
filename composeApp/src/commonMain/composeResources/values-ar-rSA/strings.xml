@@ -160,5 +160,5 @@
     <string name="device_connection_failed">Could not connect to the device: %1$s</string>
     <string name="device_no_longer_available">The selected device is no longer available. Please pick it again.</string>
     <string name="device_busy">The device is already in use by another program or browser tab. Close anything else using it, unplug the device and plug it back in, then pick it again.</string>
-    <string name="device_busy_linux">The device is busy: another program on this computer has claimed it. On Linux this is often ModemManager, an adb server, or a file-transfer (MTP) monitor. Stop them (e.g. sudo systemctl stop ModemManager), unplug the phone and plug it back in, then pick it again.</string>
+    <string name="device_busy_linux">الجهاز مشغول. برنامج آخر على هذا الكمبيوتر قد ادعى ذلك. في لينكس هذا غالباً ما يكون موديمير، خادم adb أو شاشة نقل الملفات (MTP) أوقفهم (مثل sudo systemctl إيقاف ModemManager)، قم بتوصيل الهاتف وتوصيله مرة أخرى، ثم اختره مرة أخرى.</string>
 </resources>
