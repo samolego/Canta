@@ -24,9 +24,9 @@
     <string name="app_size">크기: %1$s</string>
     <string name="uninstall">제거</string>
     <string name="reinstall">재설치</string>
-    <string name="uninstall_incomplete">Uninstall incomplete</string>
-    <string name="reinstall_incomplete">Reinstall incomplete</string>
-    <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
+    <string name="uninstall_incomplete">제거가 완료되지 않았습니다</string>
+    <string name="reinstall_incomplete">재설치가 완료되지 않았습니다</string>
+    <string name="unconfirmed_packages">Canta에서 다음 패키지의 처리 결과를 확인하지 못했습니다:</string>
     <string name="only_system">시스템 앱만</string>
     <string name="no_apps_found">앱을 찾을 수 없음</string>
     <string name="loading_apps">앱 불러오는 중</string>
@@ -124,8 +124,8 @@
     <string name="auth_required_description">이 작업을 수행하려면 더 높은 권한이 필요합니다.</string>
     <string name="require_auth_setting_desc">앱 제거 또는 재설치 시 인증을 요구합니다.</string>
     <string name="require_auth_setting">인증 요구</string>
-    <string name="device_user">Device user</string>
-    <string name="device_user_description">Which user or profile on the device Canta manages</string>
+    <string name="device_user">기기 사용자</string>
+    <string name="device_user_description">Canta가 관리할 기기 사용자 또는 프로필 선택</string>
     <string name="select_device">기기 선택</string>
     <string name="select_device_description">Canta가 관리할 Android 기기를 선택하세요. 해당 기기에서 USB 디버깅을 활성화하고, 메시지가 표시되면 이 컴퓨터를 승인하세요.</string>
     <string name="no_devices_found">장치를 찾을 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
