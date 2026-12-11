@@ -24,8 +24,8 @@
     <string name="app_size">आकार: %1$s</string>
     <string name="uninstall">अनइंस्टॉल करें</string>
     <string name="reinstall">रीइंस्टॉल करें</string>
-    <string name="uninstall_incomplete">Uninstall incomplete</string>
-    <string name="reinstall_incomplete">Reinstall incomplete</string>
+    <string name="uninstall_incomplete">अन-इंस्टॉल पूरा नहीं हुआ</string>
+    <string name="reinstall_incomplete">पुनः-इंस्टॉल पूरा नहीं हुआ</string>
     <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
     <string name="only_system">सिर्फ सिस्टम</string>
     <string name="no_apps_found">कोई ऐप्स नहीं मिले</string>
