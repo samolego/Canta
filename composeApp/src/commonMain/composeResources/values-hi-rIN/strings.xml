@@ -26,7 +26,7 @@
     <string name="reinstall">रीइंस्टॉल करें</string>
     <string name="uninstall_incomplete">अन-इंस्टॉल पूरा नहीं हुआ</string>
     <string name="reinstall_incomplete">पुनः-इंस्टॉल पूरा नहीं हुआ</string>
-    <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
+    <string name="unconfirmed_packages">कांटा इन पैकेजेज के लिए परिणाम की पुष्टि नहीं कर सकता:</string>
     <string name="only_system">सिर्फ सिस्टम</string>
     <string name="no_apps_found">कोई ऐप्स नहीं मिले</string>
     <string name="loading_apps">ऐप लोड हो रहे हैं</string>
@@ -46,12 +46,12 @@
         <item quantity="other">%1$d ऐप्स चुने गए</item>
     </plurals>
     <plurals name="success_uninstalled">
-        <item quantity="one">You have successfully uninstalled %1$d app!</item>
-        <item quantity="other">आपने %1$d ऐप्स सफलतापूर्वक अनइंस्टॉल कर दिए हैं!</item>
+        <item quantity="one">आपने %1$d एप को सफलतापूर्वक अन-इंस्टॉल कर दिया!</item>
+        <item quantity="other">आपने %1$d ऐप्स को सफलतापूर्वक अन-इंस्टॉल कर दिया!</item>
     </plurals>
     <plurals name="success_reinstalled">
-        <item quantity="one">You have successfully reinstalled %1$d app!</item>
-        <item quantity="other">You have successfully reinstalled %1$d apps!</item>
+        <item quantity="one">आपने सफलतापूर्वक %1$d एप्स को री-इंस्टॉल कर दिया!</item>
+        <item quantity="other">आपने सफलतापूर्वक %1$d एप्स को री-इंस्टॉल कर दिया!</item>
     </plurals>
     <string name="close">बंद करें</string>
     <string name="canta_description">कैंटा एक ओपन सोर्स अनइंस्टॉलर ऐप है जो सिस्टम और यूजर ऐप्स को हटाने के लिए शिज़ुकू का उपयोग करता है। यह आपको अपने डिवाइस को आपके इच्छानुसार डिब्लोट करने की अनुमति देता है, इसके लिए किसी पीसी की आवश्यकता नहीं है।%1$s को विशेष धन्यवाद।कैंटा उनके काम के बिना ऐसा नहीं होता।</string>
@@ -79,8 +79,8 @@
     <string name="paste_preset_json_here">यहां JSON प्रीसेट डालें ...</string>
     <string name="import_button">इम्पोर्ट</string>
     <string name="create_preset">प्रीसेट बनाएं</string>
-    <string name="edit_preset">Edit preset</string>
-    <string name="edit_preset_description">Change the name and description of this preset.</string>
+    <string name="edit_preset">प्रिसेट संपादित करें</string>
+    <string name="edit_preset_description">इस प्रिसेट के विवरण और नाम को बदलें।</string>
     <string name="create_preset_description">हाल ही में अनइंस्टॉल की गई ऐप्स से एक प्रीसेट बनाएं। यह उन ऐप्स की एक सूची को सहेजेगा जिन्हें अन्य उपकरणों पर साझा और लागू किया जा सकता है।</string>
     <string name="preset_name">प्रेसेट का नाम.</string>
     <string name="preset_name_missing_error">नाम आवश्यक है</string>
@@ -106,12 +106,12 @@
     <string name="selected_apps">चुने गए ऐप्स</string>
     <string name="text">टेक्स्ट</string>
     <string name="install_shizuku">शिजुकु ऐप इंस्टॉल करें.</string>
-    <string name="enable_usb_debugging">(Optional) Enable USB debugging</string>
+    <string name="enable_usb_debugging">(ऐच्छिक) USB डिबगिंग को सक्षम करें</string>
     <string name="start_shizuku_service">शिजुकु सेवा शुरू करें</string>
     <string name="grant_shizuku_permission_to_canta">शिजुकु में कैंता को अनुमति दें</string>
     <string name="shizuku_required">शिजुकु आवश्यक है</string>
     <string name="shizuku_requirement_description">कांटा शिज़ुकु का उपयोग करके बिना रूट एक्सेस के ऐप्स को अनइंस्टॉल करता है। शिज़ुकु सिस्टम-स्तरीय SDKs तक पहुँचने का एक सुरक्षित तरीका प्रदान करता है।</string>
-    <string name="commits_url">Commits URL</string>
+    <string name="commits_url">URL कम्मिट करें</string>
     <string name="commits_url_description">Where to get commit info for updates from</string>
     <string name="advanced_settings">Advanced settings</string>
     <string name="click_to_expand">Click to expand</string>
