@@ -132,7 +132,7 @@
     <string name="community_bootloop_warning">Community reports say at least one of these apps can cause a bootloop.</string>
     <string name="show_whats_sent">Show what's sent</string>
     <string name="whats_sent_title">What's sent</string>
-    <string name="whats_sent_description">This is an example of the data Canta sends. Nothing else leaves your device.</string>
+    <string name="whats_sent_description">This is an example of the reports Canta sends. To download community scores, Canta also sends your ROM and its major version. Nothing else about your phone is sent.</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="analytics_section">Package analytics</string>
     <string name="share_package_data">Share anonymous package data</string>

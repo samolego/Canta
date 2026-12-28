@@ -18,9 +18,10 @@ You can turn auto-updating off in Settings.
 Package analytics is **off** unless you choose "Contribute" during onboarding or enable it in Settings.
 When enabled, Canta sends the following to a [Supabase](https://supabase.com) project hosted in the EU (Frankfurt, AWS eu-central-1):
 
-- For **system packages only**: the package name, the event (*uninstalled*, *survived a reboot*, *reinstalled*, or *voided* when an uninstalled package came back without you reinstalling it in Canta, for example through a system update, so the uninstall says nothing about the reboot), the ISO week of the uninstall, and a coarse batch-size bucket (1, 2-10 or 11+ packages uninstalled together).
+- For **system packages only**: the package name, the event (*uninstalled*, *survived a reboot*, *reinstalled*, or *voided* when an uninstalled package came back before Canta saw the phone boot without it, for example because you reinstalled it before rebooting or a system update restored it, so the uninstall says nothing about the reboot; a package that comes back later, in Canta or any other way, is reported as *reinstalled* unless a system update restored it), the ISO week of the uninstall, and a coarse batch-size bucket (1, 2-10 or 11+ packages uninstalled together).
 - The platform Canta runs on (android, desktop or web).
 - A coarse **device description**, sent once per request: the phone brand (mapped by the server to a fixed list of major manufacturers, or "other"), the ROM family and its major version (for example HyperOS 1, One UI 6, or "stock"), and the Android API level (for example 34). Example: `{"brand":"xiaomi","rom":"hyperos","romVersion":1,"sdk":34}`. For uninstalls that are reported after a reboot, the description recorded at uninstall time is used.
+- When Canta loads your apps, it downloads the community scores from the same server. These requests contain only your ROM family and its major version, to get the scores for your ROM.
 
 Canta does **not** send device IDs, install IDs, account information, your user-installed apps, your device model, build number, fingerprint, serial number, security patch level or your locale.
 
@@ -30,12 +31,13 @@ What the server stores:
 
 - The scores are built from aggregate counters per (package, week, batch bucket, device context), with one count for each event type. These counters contain no device IDs, install IDs or account information. Weeks older than about two months are merged into 4-week blocks, and blocks older than a year are deleted once the package has enough newer reports.
 - To prevent spam, the server computes a keyed hash of your IP address (IPv6 addresses are first grouped by /48) using a salt that is rotated and deleted daily. The hash is used for a daily request limit and to accept only one report per event type and package per day from the same IP for survived, reinstalled and voided reports (a second keyed hash of the IP group, event type and package). Uninstall reports use a second salt that is rotated weekly: the server accepts only one uninstall report per package per week from the same IP group, using a keyed hash (truncated) of the IP group, event type and package. These hashes and the daily counters that go with them are deleted daily together with the daily salt; the weekly hashes are deleted together with the weekly salt when the week ends. The raw IP address is not stored in Canta's database. Because a salt is kept in the same database until it is deleted, someone with access to the database could, for up to 24 hours (for the request limit and the other event types) or up to 7 days (for uninstall reports), check whether a known IP address reported a known package. Once the salt is deleted, that is no longer possible.
-- For abuse detection, per-package daily report totals (no IP address, no device data) are kept for 29 days.
+- For abuse detection, per-package daily report totals (no IP address, no device data) are kept for 29 days. This includes the list of unusual spikes found in them.
+- The number of requests per week and platform (android, desktop or web), with nothing else, is kept without a time limit.
 - Supabase's own infrastructure may log request metadata (including the IP address) for a short period for operational purposes. See [Supabase's privacy policy](https://supabase.com/privacy).
 
 Requests also include a small proof-of-work computation (anti-spam) that is done on your device.
 
-Aggregated community scores (per package: a verdict, the number of reports rounded down to hundreds, and the share of the most common ROM; survival and reinstall rates are not published) are public and shown in the app to contributors. Only packages with at least 30 reports are published. Scores are also computed per ROM version (for example HyperOS 1) and published only when that ROM version has at least 30 reports for the package; the app shows the one for your own ROM next to the overall one.
+Aggregated community scores (per package: a verdict, the number of reports rounded down to hundreds, whether the verdict is based on small uninstall batches, when it was calculated, and the most common ROM and its share; survival and reinstall rates are not published) are public and shown in the app to contributors. Only packages with at least 30 reports are published. Scores are also computed per ROM family (for example HyperOS, with its most common version and that version's share) and per ROM version (for example HyperOS 1), and published only when that family or version has at least 30 reports for the package; the app shows the one for your own ROM next to the overall one.
 
 You can disable package analytics at any time in Settings. Disabling it also deletes any locally queued data that has not been sent yet.
 
@@ -65,7 +67,9 @@ The optional package analytics are processed by **Supabase** (EU region), as des
 
 ## Data Storage
 Canta stores information on your device, e.g. app descriptions, versions, your settings, presets, queued analytics events (if enabled) and the last crash report.
-This local data is **not** accessible to us or any third parties and is not sent anywhere, except for the analytics data described above if you opted in.
+This local data is **not** accessible to us or any third parties and is not sent anywhere by Canta, except for the analytics data described above if you opted in.
+
+If you have Android's own backup turned on, Android may include your Canta presets in your device backup (for example in your Google account) and copy them when you move to a new phone. Everything else, including settings, queued analytics data and crash reports, is excluded.
 
 ## Changes to This Privacy Policy
 If needed, we may update our Privacy Policy from time to time.

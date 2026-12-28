@@ -1,8 +1,28 @@
 package io.github.samolego.canta.util
 
+import io.github.samolego.canta.data.CantaSettings
+import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.data.proto.PendingUninstallProto
+import io.github.samolego.canta.packages.PackageDetails
+import io.github.samolego.canta.testing.FakeHandler
+import io.github.samolego.canta.testing.MemoryStorage
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.content.TextContent
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -212,6 +232,107 @@ class PackageTelemetryTest {
         val e = entry("com.a").copy(survived = true, buildFingerprint = "old")
         assertResult(resolve(e, installed(), fingerprint = "new"), none, gone)
         assertResult(resolve(e, installed(), fingerprint = "old"), listOf(ev("com.a", TelemetryEventType.REINSTALLED)), gone)
+    }
+
+    @Test
+    fun reinstallBeforeARebootVoidsTheUninstall() {
+        val expected = listOf(TelemetryEventType.VOIDED, TelemetryEventType.REINSTALLED)
+        assertEquals(expected, reinstallEventTypes(entry("com.a"), "boot1"))
+        assertEquals(expected, reinstallEventTypes(entry("com.a"), null))
+        assertEquals(expected, reinstallEventTypes(entry("com.a"), "${BOOT_COUNT_PREFIX}3"))
+    }
+
+    @Test
+    fun reinstallAfterAnUnreportedRebootAlsoReportsTheSurvival() {
+        assertEquals(
+            listOf(TelemetryEventType.SURVIVED_REBOOT, TelemetryEventType.REINSTALLED),
+            reinstallEventTypes(entry("com.a"), "boot2"),
+        )
+    }
+
+    @Test
+    fun reinstallAfterAReportedSurvivalIsOnlyAReinstall() {
+        assertEquals(listOf(TelemetryEventType.REINSTALLED), reinstallEventTypes(entry("com.a").copy(survived = true), "boot2"))
+    }
+
+    @Test
+    fun undoingAnUninstallSendsAVoid() = runTest {
+        val f = Fixture()
+        f.settings.setAnalyticsEnabled(true)
+        f.packages.recordUninstalls(listOf(system("com.a")), batchSize = 1)
+        f.packages.recordReinstalls(listOf(system("com.a")))
+        f.telemetry.flush()
+
+        assertEquals(listOf("uninstalled", "voided", "reinstalled"), f.sentEvents())
+        assertEquals(gone, f.settings.pendingRebootFlow.first())
+    }
+
+    @Test
+    fun uninstallingDoesNotWaitForARunningCheck() = runTest {
+        val f = Fixture(gated = true)
+        f.settings.setAnalyticsEnabled(true)
+        val old = f.pending("com.a", "com.b", "com.c")
+        f.handler.boot = "boot2"
+        val check = launch { f.packages.resolveSurvivors(listOf(system("com.a", false), system("com.b", false), system("com.c", false))) }
+        f.started.await()
+
+        // The check is stuck sending; both must finish anyway.
+        f.packages.recordReinstalls(listOf(system("com.b")))
+        f.packages.recordUninstalls(listOf(system("com.c"), system("com.d")), batchSize = 2)
+        assertEquals(false, check.isCompleted)
+        f.gate.complete(Unit)
+        check.join()
+
+        // com.a is resolved, com.b stays removed, and the new uninstalls are not mistaken for the old one.
+        val pending = f.settings.pendingRebootFlow.first()
+        assertEquals(listOf("com.a", "com.c", "com.d"), pending.map { it.pkg })
+        assertEquals(old.first().copy(survived = true), pending.first())
+        assertEquals(listOf("boot2" to false, "boot2" to false), pending.drop(1).map { it.bootId to it.survived })
+    }
+
+    @Test
+    fun turningAnalyticsOffDuringACheckKeepsThePendingListEmpty() = runTest {
+        val f = Fixture(gated = true)
+        f.settings.setAnalyticsEnabled(true)
+        f.pending("com.a")
+        f.handler.boot = "boot2"
+        val check = launch { f.packages.resolveSurvivors(listOf(system("com.a", false))) }
+        f.started.await()
+
+        f.settings.setAnalyticsEnabled(false)
+        f.packages.clearPending()
+        f.gate.complete(Unit)
+        check.join()
+
+        assertEquals(gone, f.settings.pendingRebootFlow.first())
+    }
+
+    private fun system(pkg: String, installed: Boolean = true) =
+        AppInfo(PackageDetails(packageName = pkg, installed = installed, isSystem = true))
+
+    /** Talks to a server that (when [gated]) answers only once [gate] completes. */
+    private inner class Fixture(gated: Boolean = false) {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>().apply { if (!gated) complete(Unit) }
+        private val payloads = mutableListOf<String>()
+        val handler = FakeHandler().apply { boot = "boot1" }
+        val settings = CantaSettings(MemoryStorage())
+        private val client = HttpClient(MockEngine { request ->
+            started.complete(Unit)
+            gate.await()
+            val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+            body["payload"]?.let { payloads += it.jsonPrimitive.content }
+            respond("{\"challenge\":\"00112233445566778899aabbccddeeff.1790000000\",\"sig\":\"abcd\"}")
+        })
+        val telemetry = Telemetry(client, "android", CoroutineScope(Job()), { settings.analyticsEnabledFlow.first() })
+        val packages = PackageTelemetry(handler, telemetry, settings, object : Clock {
+            override fun now() = this@PackageTelemetryTest.now
+        })
+
+        fun sentEvents() = payloads.flatMap { Json.parseToJsonElement(it).jsonObject["events"]!!.jsonArray }
+            .map { it.jsonObject["e"]!!.jsonPrimitive.content }
+
+        suspend fun pending(vararg pkgs: String) = pkgs.map { entry(it) }.also { settings.setPendingReboot(it) }
     }
 
     @Test

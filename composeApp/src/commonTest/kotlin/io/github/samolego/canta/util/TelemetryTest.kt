@@ -11,8 +11,14 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
@@ -25,10 +31,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
+@OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
 class TelemetryTest {
     private val challenge = "00112233445566778899aabbccddeeff.1790000000"
     private val payload =
@@ -276,6 +283,51 @@ class TelemetryTest {
     }
 
     @Test
+    fun runningSendSurvivesNewEventsAndFlush() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val bodies = mutableListOf<String>()
+        val t = Telemetry(client(bodies = bodies) { started.complete(Unit); gate.await() }, "android", testScope(), { true })
+        t.queue(events(1))
+        advanceTimeBy(TelemetryConfig.DEBOUNCE + 1.seconds)
+        started.await()
+
+        t.queue(events(2, device.copy(romVersion = 2)))
+        gate.complete(Unit)
+        t.flush()
+
+        assertEquals(2, bodies.count { it.contains("\"payload\"") })
+    }
+
+    @Test
+    fun clearStopsARunningSend() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val bodies = mutableListOf<String>()
+        val t = Telemetry(client(bodies = bodies) { started.complete(Unit); awaitCancellation() }, "android", testScope(), { true })
+        t.queue(events(1))
+        advanceTimeBy(TelemetryConfig.DEBOUNCE + 1.seconds)
+        started.await()
+
+        t.clear()
+        t.flush()
+
+        assertEquals(0, bodies.count { it.contains("\"payload\"") })
+    }
+
+    @Test
+    fun turningAnalyticsOffStopsBetweenChunks() = runTest {
+        val bodies = mutableListOf<String>()
+        var enabled = true
+        val t = Telemetry(client(bodies = bodies) { enabled = false }, "android", testScope(), { enabled })
+
+        assertFalse(t.sendAndWait(events(251)))
+
+        assertEquals(1, bodies.count { it.contains("\"payload\"") })
+    }
+
+    private fun TestScope.testScope() = CoroutineScope(Job() + StandardTestDispatcher(testScheduler))
+
+    @Test
     fun failuresAreDropped() = runTest {
         val engine = MockEngine { respondError(HttpStatusCode.InternalServerError) }
         val t = Telemetry(HttpClient(engine), "web", CoroutineScope(Job()), { true })
@@ -309,7 +361,9 @@ class TelemetryTest {
     private fun client(
         records: MutableList<HttpRequestData> = mutableListOf(),
         bodies: MutableList<String> = mutableListOf(),
+        onRequest: suspend () -> Unit = {},
     ) = HttpClient(MockEngine { request ->
+        onRequest()
         records += request
         bodies += (request.body as? TextContent)?.text.orEmpty()
         val json = headersOf(HttpHeaders.ContentType, "application/json")

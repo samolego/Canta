@@ -140,13 +140,14 @@ val generateBuildInfo = tasks.register<GenerateBuildInfo>("generateBuildInfo") {
 
 // `-Pcanta.debug=true|false` wins. Otherwise it is a debug build when any requested task is a
 // debug variant, a desktop dev run (`run`, hot reload) or a wasm development build; release
-// and plain `build` / `test` invocations are not.
+// and plain `build` / `test` invocations are not. The flag is shared by all variants, so it is
+// also off when a release variant is requested along with a debug one.
 val generateBuildFlags = tasks.register<GenerateBuildFlags>("generateBuildFlags") {
     val requestedTasks = gradle.startParameter.taskNames
     debug.set(
         providers.gradleProperty("canta.debug").map { it.toBoolean() }.orElse(
             providers.provider {
-                requestedTasks.any { requested ->
+                requestedTasks.none { it.substringAfterLast(':').contains("release", ignoreCase = true) } && requestedTasks.any { requested ->
                     val name = requested.substringAfterLast(':')
                     name.contains("debug", ignoreCase = true) ||
                         name.contains("development", ignoreCase = true) ||

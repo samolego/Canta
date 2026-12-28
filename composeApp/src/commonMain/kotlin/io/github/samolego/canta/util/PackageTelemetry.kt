@@ -73,11 +73,9 @@ fun resolvePending(
     val remaining = mutableListOf<PendingUninstallProto>()
     for (entry in pending) {
         if (Instant.fromEpochMilliseconds(entry.uninstalledAt) < cutoff) continue
-        // Ids of different kinds (boot_id vs the "boot_count:" fallback) can't be compared.
-        val comparable = entry.bootId.startsWith(BOOT_COUNT_PREFIX) == currentBootId?.startsWith(BOOT_COUNT_PREFIX)
         val state = states[entry.pkg]
         val otherDevice = entry.deviceKey.isNotEmpty() && currentDeviceKey != null && entry.deviceKey != currentDeviceKey
-        if (otherDevice || currentBootId == null || !comparable || entry.bootId == currentBootId || state == null) {
+        if (otherDevice || !entry.rebootedSince(currentBootId) || state == null) {
             remaining += entry
             continue
         }
@@ -106,6 +104,25 @@ fun resolvePending(
     return events to remaining
 }
 
+/**
+ * What to report when the user reinstalls the package of [entry] through Canta. Always the reinstall;
+ * unless its survival was already reported, also what the uninstall says about booting, as the entry
+ * is dropped and the server would otherwise count the silence as a device that never booted:
+ *  - rebooted since the uninstall: `survived_reboot` (the package was missing until now)
+ *  - same boot, or unknown: `voided`
+ */
+internal fun reinstallEventTypes(entry: PendingUninstallProto, currentBootId: String?): List<TelemetryEventType> = when {
+    entry.survived -> listOf(TelemetryEventType.REINSTALLED)
+    entry.rebootedSince(currentBootId) -> listOf(TelemetryEventType.SURVIVED_REBOOT, TelemetryEventType.REINSTALLED)
+    else -> listOf(TelemetryEventType.VOIDED, TelemetryEventType.REINSTALLED)
+}
+
+/** Whether [currentBootId] is known to be another boot than the one of the uninstall. */
+private fun PendingUninstallProto.rebootedSince(currentBootId: String?): Boolean =
+    currentBootId != null && bootId != currentBootId &&
+        // Ids of different kinds (boot_id vs the "boot_count:" fallback) can't be compared.
+        bootId.startsWith(BOOT_COUNT_PREFIX) == currentBootId.startsWith(BOOT_COUNT_PREFIX)
+
 /** Whether this entry is for [pkg] on the device [deviceKey]; entries without a key (legacy) match any device. */
 internal fun PendingUninstallProto.isFor(pkg: String, deviceKey: String) =
     this.pkg == pkg && (this.deviceKey.isEmpty() || deviceKey.isEmpty() || this.deviceKey == deviceKey)
@@ -125,7 +142,11 @@ class PackageTelemetry(
     private val settings: CantaSettings,
     private val clock: Clock = Clock.System,
 ) {
+    /** Guards the stored pending uninstalls. Never held while sending: uninstalling waits for it. */
     private val pendingLock = Mutex()
+
+    /** Held for a whole check, sending included, so two checks don't report the same uninstalls. */
+    private val resolveLock = Mutex()
 
     val analyticsEnabled: Flow<Boolean> get() = settings.analyticsEnabledFlow
 
@@ -180,9 +201,14 @@ class PackageTelemetry(
             val pending = settings.pendingRebootFlow.first()
             if (pending.isEmpty()) return
             val deviceKey = handler.deviceKey().orEmpty()
-            val events = apps.mapNotNull { app ->
-                val entry = pending.firstOrNull { it.isFor(app.packageName, deviceKey) } ?: return@mapNotNull null
-                TelemetryEvent.of(app, TelemetryEventType.REINSTALLED, entry.cohortWeek, entry.batchBucket, entry.device())
+            val bootId = handler.bootId()
+            val events = apps.flatMap { app ->
+                val entry = pending.firstOrNull { it.isFor(app.packageName, deviceKey) } ?: return@flatMap emptyList()
+                // If a check is sending this entry's survival right now it is reported twice; the server
+                // accepts one report per package, event type and day.
+                reinstallEventTypes(entry, bootId).mapNotNull { type ->
+                    TelemetryEvent.of(app, type, entry.cohortWeek, entry.batchBucket, entry.device())
+                }
             }
             telemetry.queue(events)
             val reinstalled = apps.map { it.packageName }
@@ -196,8 +222,8 @@ class PackageTelemetry(
         val bootId = handler.bootId() ?: return
         val fingerprint = handler.buildFingerprint()
         val deviceKey = handler.deviceKey()
-        pendingLock.withLock {
-            val pending = settings.pendingRebootFlow.first()
+        resolveLock.withLock {
+            val pending = pendingLock.withLock { settings.pendingRebootFlow.first() }
             if (pending.isEmpty()) return
             val byPackage = apps.associateBy { it.packageName }
             val states = pending.mapNotNull { entry ->
@@ -205,8 +231,7 @@ class PackageTelemetry(
                 entry.pkg to PackageState(app.isUninstalled, if (app.isUninstalled) null else handler.installedSinceBoot(entry.pkg))
             }.toMap()
             val (events, remaining) = resolvePending(pending, ResolveMode.START, bootId, fingerprint, states, clock.now(), deviceKey)
-            if (!telemetry.sendAndWait(events)) return
-            if (remaining != pending) settings.setPendingReboot(remaining)
+            if (telemetry.sendAndWait(events)) storeResolved(pending, remaining)
         }
     }
 
@@ -245,15 +270,30 @@ class PackageTelemetry(
         val deviceKey = handler.deviceKey()
         val states = snapshot.uninstalled.associateWith { PackageState(uninstalled = true) } +
             snapshot.installed.associateWith { PackageState(uninstalled = false) }
-        pendingLock.withLock {
-            val pending = settings.pendingRebootFlow.first()
+        resolveLock.withLock {
+            val pending = pendingLock.withLock { settings.pendingRebootFlow.first() }
             if (pending.isEmpty()) return true
             val (events, remaining) = resolvePending(
                 pending, ResolveMode.BOOT, currentBootId, snapshot.buildFingerprint.ifEmpty { null }, states, clock.now(), deviceKey,
             )
             if (!telemetry.sendAndWait(events)) return false
-            if (remaining != pending) settings.setPendingReboot(remaining)
+            storeResolved(pending, remaining)
             return true
+        }
+    }
+
+    /**
+     * Stores the outcome of a check that turned [checked] into [remaining]. Entries that were added,
+     * replaced or removed while the check was sending are left as they are now.
+     */
+    private suspend fun storeResolved(checked: List<PendingUninstallProto>, remaining: List<PendingUninstallProto>) {
+        if (remaining == checked) return
+        // The check only ever drops entries or marks them as survived.
+        val kept = remaining.associateBy { it.copy(survived = false) }
+        val checkedSet = checked.toSet()
+        pendingLock.withLock {
+            val current = settings.pendingRebootFlow.first()
+            settings.setPendingReboot(current.mapNotNull { if (it in checkedSet) kept[it.copy(survived = false)] else it })
         }
     }
 }

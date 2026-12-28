@@ -39,11 +39,13 @@ class FakeHandler(
     val reinstallCalls = mutableListOf<List<String>>()
     var devices = emptyList<CantaDevice>()
     var connectFailure: DeviceConnectionFailure? = null
+    var boot: String? = null
 
     override val isAuthorized get() = authorized
     override var lastConnectionFailure: DeviceConnectionFailure? = null
 
     override suspend fun loadApps() = apps
+    override suspend fun bootId() = boot
     override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
         iconLoads++
         iconSkips += skip

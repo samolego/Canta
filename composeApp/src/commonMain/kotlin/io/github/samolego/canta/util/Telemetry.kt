@@ -14,6 +14,8 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -44,7 +46,10 @@ enum class TelemetryEventType(val wire: String) {
     SURVIVED_REBOOT("survived_reboot"),
     REINSTALLED("reinstalled"),
 
-    /** The uninstall is void as survival evidence: the package came back by itself (system update, restore). */
+    /**
+     * The uninstall is void as survival evidence: the package came back before a boot without it
+     * was seen, by itself (system update, restore) or because the user reinstalled it.
+     */
     VOIDED("voided"),
 }
 
@@ -282,7 +287,12 @@ class Telemetry(
     }
 
     private val pending = Channel<TelemetryEvent>(Channel.UNLIMITED)
+    /** Only the wait before a send, so cancelling it never cancels a send that already drained the queue. */
     private var debounce: Job? = null
+
+    /** For the running sends, apart from [debounce] so they can be awaited and cancelled together. */
+    private val sends = SupervisorJob(scope.coroutineContext[Job])
+    private val sendScope = CoroutineScope(scope.coroutineContext + sends)
 
     /** Adds [events] to the queue and restarts the debounce timer. */
     fun queue(events: List<TelemetryEvent>) {
@@ -291,22 +301,28 @@ class Telemetry(
         debounce?.cancel()
         debounce = scope.launch {
             delay(TelemetryConfig.DEBOUNCE)
-            sendPending()
+            startSending()
         }
     }
 
-    /** Sends everything queued right now (app going to background, window closing). */
+    /** Sends everything queued right now and waits for all running sends (app going to background, window closing). */
     suspend fun flush() {
         debounce?.cancel()
         debounce = null
-        // In our own scope, so cancelling the caller (activity going away) can't lose the drained events.
-        scope.launch { sendPending() }.join()
+        startSending()
+        sends.children.forEach { it.join() }
     }
 
-    /** Drops everything queued (analytics turned off). */
+    /** In our own scope, so cancelling the caller (activity going away) can't lose the drained events. */
+    private fun startSending() {
+        sendScope.launch { sendPending() }
+    }
+
+    /** Drops everything queued and stops running sends (analytics turned off). */
     fun clear() {
         debounce?.cancel()
         debounce = null
+        sends.cancelChildren()
         while (pending.tryReceive().isSuccess) Unit
     }
 
@@ -326,10 +342,11 @@ class Telemetry(
     /** One request carries a single device object, so events are split by device before chunking. */
     private suspend fun send(events: List<TelemetryEvent>): Boolean {
         if (events.isEmpty()) return true
-        if (!isEnabled()) return false
         var delivered = true
         for ((device, forDevice) in events.groupBy { it.device }) {
             for (chunk in forDevice.chunked(TelemetryConfig.MAX_EVENTS)) {
+                // Per chunk, so turning analytics off stops a large send halfway.
+                if (!isEnabled()) return false
                 try {
                     if (!sendChunk(device, chunk)) delivered = false
                 } catch (e: CancellationException) {
