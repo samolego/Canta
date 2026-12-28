@@ -224,11 +224,15 @@ class AdbCantaHandlerTest {
 
     @Test
     fun anIconStreamThatBreaksOffFailsAfterTheIconsItSent() = runTest {
-        val icons = mutableListOf<String>()
-        assertFailsWith<IconStreamException> {
-            TestHandler(FakeDevice(iconsBreakOff = true)).loadIcons().collect { (packageName, _) -> icons += packageName }
+        val handler = TestHandler(FakeDevice(iconsBreakOff = true))
+        // Many times: the failure must never overtake the icons, which are decoded on other threads.
+        repeat(1000) {
+            val icons = mutableListOf<String>()
+            assertFailsWith<IconStreamException> {
+                handler.loadIcons().collect { (packageName, _) -> icons += packageName }
+            }
+            assertEquals(listOf("android", "com.a"), icons)
         }
-        assertEquals(listOf("android", "com.a"), icons)
     }
 
     @Test

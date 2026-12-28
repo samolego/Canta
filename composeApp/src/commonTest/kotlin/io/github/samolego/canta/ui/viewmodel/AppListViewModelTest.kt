@@ -146,6 +146,8 @@ class AppListViewModelTest {
         val server = ScoreServer()
         server.failing = true
         val viewModel = AppListViewModel(handler, offlineBloatRepository(), server.telemetry(handler, analytics = true))
+        // The first fetch is refused for certain, so only a retry can bring the scores.
+        server.refused.await()
         server.settle()
         assertEquals(emptyMap(), viewModel.scores.value)
 
@@ -190,6 +192,8 @@ class AppListViewModelTest {
         @Volatile var requests = 0
             private set
         val held = CompletableDeferred<Unit>()
+        /** Completes once a request was refused because of [failing]. */
+        val refused = CompletableDeferred<Unit>()
         private val gate = CompletableDeferred<Unit>()
         val settings = CantaSettings(MemoryStorage())
         private val client = HttpClient(MockEngine { request ->
@@ -199,7 +203,7 @@ class AppListViewModelTest {
                 gate.await()
             }
             when {
-                failing -> respondError(HttpStatusCode.ServiceUnavailable)
+                failing -> respondError(HttpStatusCode.ServiceUnavailable).also { refused.complete(Unit) }
                 request.url.encodedPath.endsWith("challenge") ->
                     respond("""{"challenge":"00112233445566778899aabbccddeeff.1790000000","sig":"abcd"}""")
                 else -> respond("""[{"pkg":"com.a","uninstalls":100,"verdict":"safe"}]""")

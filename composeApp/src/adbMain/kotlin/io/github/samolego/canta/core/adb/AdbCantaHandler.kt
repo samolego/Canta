@@ -16,10 +16,12 @@ import io.github.samolego.canta.util.payloadHash
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -99,7 +101,11 @@ abstract class AdbCantaHandler(private val transport: AdbTransport) : CantaHandl
                     .onFailure { LogUtils.w(TAG, "Undecodable icon for '${icon.packageName}': $it") }
                     .getOrNull()
             }
+            .map { Result.success(it) }
+            .catch { emit(Result.failure(it)) }
             .flowOn(Dispatchers.Default) // Decoding PNGs is CPU work; keep it off the UI thread.
+            // Thrown only here: a failure passing through flowOn can overtake icons that are still buffered.
+            .map { it.getOrThrow() }
     }
 
     override suspend fun canResetToFactory(packageName: String): Boolean =
