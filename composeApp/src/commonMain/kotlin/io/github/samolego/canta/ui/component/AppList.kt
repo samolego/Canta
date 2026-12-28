@@ -34,7 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import io.github.samolego.canta.data.app.AppBadgeInfo
+import io.github.samolego.canta.data.app.RemovalLevel
 import io.github.samolego.canta.data.app.AppInfo
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -74,6 +74,7 @@ fun AppList(
 
     val appList by remember { derivedStateOf { appListModel.appList.filter(appType::matches) } }
     val selectedAppList by remember { derivedStateOf { appListModel.selectedAppsSorted.filter(appType::matches) } }
+    val scores by appListModel.scores.collectAsStateWithLifecycle()
     val allowUnsafeUninstalls by settingsViewModel.allowUnsafeUninstalls.collectAsStateWithLifecycle()
 
     Column(
@@ -84,6 +85,7 @@ fun AppList(
         if (showAppDialog != null) {
             AppInfoDialog(
                 appInfo = showAppDialog!!,
+                score = scores[showAppDialog!!.packageName],
                 platform = platform,
                 handler = handler,
                 onDismiss = { showAppDialog = null },
@@ -98,8 +100,8 @@ fun AppList(
             }
             if (appType == AppsType.UNINSTALLED ||
                 enableSelectAll &&
-                appListModel.selectedFilter.badgeInfo ==
-                AppBadgeInfo.RECOMMENDED
+                appListModel.selectedFilter.removalLevel ==
+                RemovalLevel.RECOMMENDED
             ) {
                 // Derived from the selection, and scoped to the visible apps, so it
                 // stays in sync and never clears selections on the other tab.
@@ -155,6 +157,7 @@ fun AppList(
                                 ) {
                                     SelectedAppTile(
                                         appInfo = appInfo,
+                                        score = scores[appInfo.packageName],
                                         onCheckChanged = {
                                             appListModel.selectedApps.remove(appInfo.packageName)
                                         },
@@ -184,9 +187,10 @@ fun AppList(
                         AppTile(
                             modifier = Modifier.padding(vertical = 2.dp),
                             appInfo = appInfo,
+                            score = scores[appInfo.packageName],
                             isSelected =
                                 appListModel.selectedApps.contains(appInfo.packageName),
-                            enabled = appInfo.badgeInfo != AppBadgeInfo.UNSAFE || allowUnsafeUninstalls,
+                            enabled = appInfo.removalLevel != RemovalLevel.UNSAFE || allowUnsafeUninstalls,
                             onCheckChanged = { checked ->
                                 if (checked) {
                                     appListModel.selectedApps.add(appInfo.packageName)

@@ -17,6 +17,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 
+/** The icon stream ([AdbHelper.icons]) ended before the helper sent every icon. */
+class IconStreamException(cause: Throwable) : Exception("Icon stream failed: $cause", cause)
+
 /**
  * Drives the on-device helper (the `:helper` module): a dex-only APK run as
  * the shell user via `app_process`, which reads, uninstalls and reinstalls
@@ -111,11 +114,11 @@ class AdbHelper(private val transport: AdbTransport) {
 
     /**
      * Every app's PNG icon, streamed in display order (installed apps first,
-     * alphabetically) as the helper renders them. Stops quietly on failure,
-     * so icons already emitted stay useful.
+     * alphabetically) as the helper renders them. Fails with
+     * [IconStreamException] if the stream breaks off.
      */
     fun icons(sizePx: Int): Flow<AppIcon> = flow {
-        if (!ensureInstalled()) return@flow
+        if (!ensureInstalled()) error("Helper unavailable")
         transport.shellLines(helperCommand("icons $sizePx")).collect { line ->
             // Skip anything that isn't a message, e.g. linker warnings.
             runCatching { HelperFraming.decodeLine(AppIcon.serializer(), line) }.getOrNull()?.let { emit(it) }
@@ -123,6 +126,7 @@ class AdbHelper(private val transport: AdbTransport) {
     }.catch { e ->
         LogUtils.e(TAG, "Helper icon stream failed", e)
         installMutex.withLock { installed = false }
+        throw IconStreamException(e)
     }
 
     /** Uninstalls [packageNames] for the user; one result per package, as each completes. */

@@ -11,11 +11,13 @@ import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.data.bloat.BloatRepository
 import io.github.samolego.canta.packages.OperationResult
 import io.github.samolego.canta.packages.PackageDetails
+import io.github.samolego.canta.util.DeviceContext
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 
 /** Installed apps named after their package, for fakes. */
 fun installedApps(vararg packageNames: String): List<AppInfo> =
@@ -30,18 +32,35 @@ class FakeHandler(
     var icons: Flow<Pair<String, ImageBitmap>> = emptyFlow()
     var iconLoads = 0
         private set
+    /** What each [loadIcons] call was asked to skip. */
+    val iconSkips = mutableListOf<Set<String>>()
     val failing = mutableSetOf<String>()
     val resettable = mutableSetOf<String>()
     val uninstallCalls = mutableListOf<Pair<List<String>, Boolean>>()
     val reinstallCalls = mutableListOf<List<String>>()
     var devices = emptyList<CantaDevice>()
     var connectFailure: DeviceConnectionFailure? = null
+    var boot: String? = null
+    /** Runs before [bootId] answers, so a test can hold it back. */
+    var onBootId: suspend () -> Unit = {}
+    var context: DeviceContext? = null
+    var key: String? = "local"
 
     override val isAuthorized get() = authorized
     override var lastConnectionFailure: DeviceConnectionFailure? = null
 
     override suspend fun loadApps() = apps
-    override fun loadIcons() = icons.also { iconLoads++ }
+    override suspend fun bootId(): String? {
+        onBootId()
+        return boot
+    }
+    override suspend fun deviceContext() = context
+    override suspend fun deviceKey() = key
+    override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
+        iconLoads++
+        iconSkips += skip
+        return icons.filter { (packageName, _) -> packageName !in skip }
+    }
     override suspend fun canResetToFactory(packageName: String) = packageName in resettable
     override suspend fun packageExists(packageName: String) = apps.any { it.packageName == packageName }
 
@@ -86,8 +105,8 @@ class FakePlatform : CantaPlatform {
         pendingBiometric = onSuccess
     }
 
-    override fun openUrl(url: String) = Unit
-    override fun copyToClipboard(text: String) = Unit
+    override fun openUrl(url: String) = true
+    override fun copyToClipboard(text: String) = true
     override fun readClipboard(): String? = null
 }
 
