@@ -5,6 +5,7 @@ import io.github.samolego.canta.data.app.RemovalLevel
 import io.github.samolego.canta.generated.resources.Res
 import io.github.samolego.canta.generated.resources.canta_description
 import io.github.samolego.canta.testing.FakeHandler
+import io.github.samolego.canta.testing.installedApps
 import io.github.samolego.canta.testing.offlineBloatRepository
 import io.github.samolego.canta.ui.AppsType
 import kotlinx.coroutines.Dispatchers
@@ -86,6 +87,32 @@ class AppListViewModelTest {
 
         assertEquals(1, handler.iconLoads)
         assertEquals(mapOf("com.a" to true, "com.b" to true, "com.c" to true), viewModel.hasIcon())
+    }
+
+    @Test
+    fun reloadingDoesNotRetryAppsWithoutAnIcon() = runVmTest {
+        handler.icons = flowOf("com.a" to icon, "com.b" to icon)
+        val viewModel = viewModel()
+        viewModel.loadApps().join()
+
+        viewModel.loadApps().join()
+
+        assertEquals(1, handler.iconLoads, "com.c has no icon; that alone must not render all icons again")
+        assertEquals(mapOf("com.a" to true, "com.b" to true, "com.c" to false), viewModel.hasIcon())
+    }
+
+    @Test
+    fun reloadingRendersOnlyTheNewApps() = runVmTest {
+        handler.icons = flowOf("com.a" to icon, "com.b" to icon, "com.c" to icon)
+        val viewModel = viewModel()
+        viewModel.loadApps().join()
+
+        handler.apps = installedApps("com.a", "com.b", "com.c", "com.d")
+        handler.icons = flowOf("com.a" to icon, "com.b" to icon, "com.c" to icon, "com.d" to icon)
+        viewModel.loadApps().join()
+
+        assertEquals(listOf(emptySet(), setOf("com.a", "com.b", "com.c")), handler.iconSkips)
+        assertEquals(mapOf("com.a" to true, "com.b" to true, "com.c" to true, "com.d" to true), viewModel.hasIcon())
     }
 
     @Test

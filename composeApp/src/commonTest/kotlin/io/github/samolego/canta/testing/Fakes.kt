@@ -16,6 +16,7 @@ import io.ktor.client.engine.mock.MockEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 
 /** Installed apps named after their package, for fakes. */
 fun installedApps(vararg packageNames: String): List<AppInfo> =
@@ -30,6 +31,8 @@ class FakeHandler(
     var icons: Flow<Pair<String, ImageBitmap>> = emptyFlow()
     var iconLoads = 0
         private set
+    /** What each [loadIcons] call was asked to skip. */
+    val iconSkips = mutableListOf<Set<String>>()
     val failing = mutableSetOf<String>()
     val resettable = mutableSetOf<String>()
     val uninstallCalls = mutableListOf<Pair<List<String>, Boolean>>()
@@ -41,7 +44,11 @@ class FakeHandler(
     override var lastConnectionFailure: DeviceConnectionFailure? = null
 
     override suspend fun loadApps() = apps
-    override fun loadIcons() = icons.also { iconLoads++ }
+    override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
+        iconLoads++
+        iconSkips += skip
+        return icons.filter { (packageName, _) -> packageName !in skip }
+    }
     override suspend fun canResetToFactory(packageName: String) = packageName in resettable
     override suspend fun packageExists(packageName: String) = apps.any { it.packageName == packageName }
 

@@ -17,6 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -86,9 +87,11 @@ abstract class AdbCantaHandler(private val transport: AdbTransport) : CantaHandl
         return details.map { AppInfo(it) }
     }
 
-    override fun loadIcons(): Flow<Pair<String, ImageBitmap>> {
+    override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
         if (!isConnected) return emptyFlow()
+        // The helper still sends every icon; skipping here saves decoding them again.
         return helper.icons(ICON_SIZE_PX)
+            .filter { it.packageName !in skip }
             .mapNotNull { icon ->
                 runCatching { icon.packageName to icon.png.decodeToImageBitmap() }
                     .onFailure { LogUtils.w(TAG, "Undecodable icon for '${icon.packageName}': $it") }

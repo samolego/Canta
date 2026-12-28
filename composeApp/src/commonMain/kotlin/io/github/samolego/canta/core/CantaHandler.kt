@@ -124,8 +124,11 @@ interface CantaHandler {
      * Icons for the apps from the last [loadApps], as (package name, icon)
      * pairs streamed in display order, so the list can show before they are
      * all rendered: in-process on Android, by the on-device helper over ADB.
+     *
+     * @param skip packages whose icons the caller already has (or knows are
+     *   missing); they are not rendered or decoded again.
      */
-    fun loadIcons(): Flow<Pair<String, ImageBitmap>>
+    fun loadIcons(skip: Set<String> = emptySet()): Flow<Pair<String, ImageBitmap>>
 
     /** Whether [packageName] is an updated system app that can be reset to its factory version. */
     suspend fun canResetToFactory(packageName: String): Boolean

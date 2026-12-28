@@ -165,6 +165,15 @@ class AppListViewModel(
     private val iconCache = mutableMapOf<String, ImageBitmap>()
 
     /**
+     * Packages a finished icon load gave no icon for (none, unreadable, or no
+     * memory to decode it). Not asked for again, or every reload would render
+     * all icons just to retry these.
+     */
+    private val noIcon = mutableSetOf<String>()
+
+    private fun needsIcon(app: AppInfo) = app.icon == null && app.packageName !in iconCache && app.packageName !in noIcon
+
+    /**
      * (Re)loads all apps, cancelling a load that is still running. The
      * returned job completes once apps, badges and streamed icons are loaded.
      */
@@ -198,7 +207,11 @@ class AppListViewModel(
             checkSurvivors(all)
 
             // Icons and badges load in parallel.
-            if (all.any { it.icon == null && it.packageName !in iconCache }) launch { streamIcons() }
+            val missing = all.filter(::needsIcon).mapTo(mutableSetOf()) { it.packageName }
+            if (missing.isNotEmpty()) {
+                val skip = all.mapTo(mutableSetOf()) { it.packageName } - missing
+                launch { streamIcons(missing, skip) }
+            }
             val badgesStart = currentTimeMillis()
             applyBloatData(bloatRepository.load())
             LogUtils.i(TAG, "Loaded badges in ${currentTimeMillis() - badgesStart}ms")
@@ -227,13 +240,14 @@ class AppListViewModel(
     /**
      * Applies icons the handler streams (ADB targets load them lazily through
      * the on-device helper) in small chunks, so the list fills in top-down
-     * without recomposing for every single icon.
+     * without recomposing for every single icon. Only [missing] icons are
+     * rendered; [skip] (the rest) are passed to the handler to leave out.
      */
-    private suspend fun streamIcons() {
+    private suspend fun streamIcons(missing: Set<String>, skip: Set<String>) {
         val start = currentTimeMillis()
         val chunk = mutableMapOf<String, ImageBitmap>()
         var lastApplied = start
-        cantaHandler.loadIcons().collect { (packageName, icon) ->
+        cantaHandler.loadIcons(skip).collect { (packageName, icon) ->
             iconCache[packageName] = icon
             chunk[packageName] = icon
             if (chunk.size >= ICON_APPLY_BATCH || currentTimeMillis() - lastApplied >= ICON_APPLY_INTERVAL_MS) {
@@ -243,7 +257,9 @@ class AppListViewModel(
             }
         }
         applyIcons(chunk)
-        LogUtils.i(TAG, "Loaded ${iconCache.size} icons in ${currentTimeMillis() - start}ms")
+        // Only once the load finished: a cancelled one may not have reached them yet.
+        noIcon += missing - iconCache.keys
+        LogUtils.i(TAG, "Loaded ${iconCache.size} icons (${noIcon.size} without) in ${currentTimeMillis() - start}ms")
     }
 
     private fun applyIcons(icons: Map<String, ImageBitmap>) {

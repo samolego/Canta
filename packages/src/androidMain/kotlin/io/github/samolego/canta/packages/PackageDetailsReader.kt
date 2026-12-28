@@ -54,7 +54,8 @@ private fun ApplicationInfo.apkSize(): Long =
 
 /**
  * Renders the app's icon (bitmap, vector, adaptive icon, ...) into a
- * [Bitmap], or returns null when it can't be loaded.
+ * [Bitmap], or returns null when it can't be loaded (including when there
+ * isn't enough memory to decode it).
  *
  * @param sizePx edge length of the square bitmap; defaults to the icon's
  *   intrinsic size, falling back to [FALLBACK_ICON_SIZE_PX] for adaptive icons,
@@ -68,5 +69,11 @@ fun PackageManager.loadIconBitmap(appInfo: ApplicationInfo, sizePx: Int? = null)
         drawable.toBitmap(width, height, Bitmap.Config.ARGB_8888)
     } catch (e: Exception) {
         Log.w(TAG, "No icon for ${appInfo.packageName}: $e")
+        null
+    } catch (e: OutOfMemoryError) {
+        // Some ROMs (MIUI/HyperOS) decode the full-size adaptive icon (up to
+        // 900x900) before we scale it; when memory is tight, go without this
+        // icon rather than crash. The failed allocation is already released.
+        Log.w(TAG, "Out of memory loading the icon for ${appInfo.packageName}")
         null
     }

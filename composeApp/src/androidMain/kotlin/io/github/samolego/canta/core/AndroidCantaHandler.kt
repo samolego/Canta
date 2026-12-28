@@ -46,6 +46,9 @@ class AndroidCantaHandler(
 
     private companion object {
         const val TAG = "AndroidCantaHandler"
+
+        /** Icons rendered at the same time, at most. */
+        const val MAX_ICON_RENDERS = 3
     }
 
     private val packageManager: PackageManager get() = context.packageManager
@@ -59,6 +62,15 @@ class AndroidCantaHandler(
      * our work on it would freeze the UI until the queue drains.
      */
     private val packageDispatcher = Dispatchers.IO.limitedParallelism(Runtime.getRuntime().availableProcessors())
+
+    /**
+     * Icon renders get fewer threads than package reads: on some ROMs each
+     * one decodes the full-size icon (a few MB) before scaling it down, so
+     * one per core could hold tens of MB at once.
+     */
+    private val iconDispatcher = Dispatchers.IO.limitedParallelism(
+        Runtime.getRuntime().availableProcessors().coerceAtMost(MAX_ICON_RENDERS)
+    )
 
     private val iconSizePx: Int
         get() = (APP_ICON_SIZE.value * context.resources.displayMetrics.density).roundToInt()
@@ -87,12 +99,13 @@ class AndroidCantaHandler(
      * Renders icons in parallel but emits them in display order, so the list
      * fills in top-down while the rest are still rendering.
      */
-    override fun loadIcons(): Flow<Pair<String, ImageBitmap>> = flow {
+    override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> = flow {
         val appInfos = packages.associate { (details, appInfo) -> details.packageName to appInfo }
         val sizePx = iconSizePx
         coroutineScope {
-            val icons = packages.map { it.first }.inDisplayOrder().map { details ->
-                async(packageDispatcher) {
+            val wanted = packages.map { it.first }.filter { it.packageName !in skip }
+            val icons = wanted.inDisplayOrder().map { details ->
+                async(iconDispatcher) {
                     appInfos[details.packageName]
                         ?.let { packageManager.loadIconBitmap(it, sizePx) }
                         ?.let { details.packageName to it.asImageBitmap() }
