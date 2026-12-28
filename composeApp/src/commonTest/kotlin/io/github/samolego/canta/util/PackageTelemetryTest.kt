@@ -210,11 +210,31 @@ class PackageTelemetryTest {
     }
 
     @Test
-    fun entryWithoutDeviceKeyOrUnknownCurrentKeyBehavesAsBefore() {
+    fun entryWithoutADeviceKeyIsResolvedOnAnyDevice() {
         val legacy = entry("com.a")
         assertResult(resolve(legacy, uninstalled, deviceKey = "B"), listOf(ev("com.a", TelemetryEventType.SURVIVED_REBOOT)), listOf(legacy.copy(survived = true)))
-        val keyed = entry("com.a").copy(deviceKey = "A")
-        assertResult(resolve(keyed, uninstalled, deviceKey = null), listOf(ev("com.a", TelemetryEventType.SURVIVED_REBOOT)), listOf(keyed.copy(survived = true)))
+    }
+
+    @Test
+    fun entryIsKeptUntouchedWhenTheCurrentDeviceIsUnknown() {
+        val e = entry("com.a").copy(deviceKey = "A")
+        assertResult(resolve(e, uninstalled, deviceKey = null), none, listOf(e))
+    }
+
+    @Test
+    fun nothingIsRecordedOnAnUnknownDevice() = runTest {
+        val f = Fixture()
+        f.settings.setAnalyticsEnabled(true)
+        val ofOtherDevice = listOf(entry("com.a").copy(deviceKey = "A"))
+        f.settings.setPendingReboot(ofOtherDevice)
+        f.handler.key = null
+
+        f.packages.recordUninstalls(listOf(system("com.a"), system("com.b")), batchSize = 2)
+        f.packages.recordReinstalls(listOf(system("com.a")))
+        f.telemetry.flush()
+
+        assertEquals(ofOtherDevice, f.settings.pendingRebootFlow.first())
+        assertEquals(emptyList(), f.sentEvents())
     }
 
     @Test

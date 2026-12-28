@@ -43,7 +43,7 @@ private fun fingerprintChanged(then: String, now: String?) = then.isNotEmpty() &
  *
  *  - older than [TelemetryConfig.PENDING_MAX_AGE]: dropped
  *  - recorded on another device ([PendingUninstallProto.deviceKey] differs from [currentDeviceKey],
- *    both known): kept untouched until it expires
+ *    or the latter is unknown): kept untouched until it expires
  *  - same boot as when uninstalled (or boot unknown): kept
  *  - package unknown ([states] has no entry): kept until it expires (another device may be
  *    connected, e.g. on desktop and web; nothing device-specific is stored but the boot id,
@@ -74,7 +74,7 @@ fun resolvePending(
     for (entry in pending) {
         if (Instant.fromEpochMilliseconds(entry.uninstalledAt) < cutoff) continue
         val state = states[entry.pkg]
-        val otherDevice = entry.deviceKey.isNotEmpty() && currentDeviceKey != null && entry.deviceKey != currentDeviceKey
+        val otherDevice = entry.deviceKey.isNotEmpty() && entry.deviceKey != currentDeviceKey
         if (otherDevice || !entry.rebootedSince(currentBootId) || state == null) {
             remaining += entry
             continue
@@ -125,7 +125,7 @@ private fun PendingUninstallProto.rebootedSince(currentBootId: String?): Boolean
 
 /** Whether this entry is for [pkg] on the device [deviceKey]; entries without a key (legacy) match any device. */
 internal fun PendingUninstallProto.isFor(pkg: String, deviceKey: String) =
-    this.pkg == pkg && (this.deviceKey.isEmpty() || deviceKey.isEmpty() || this.deviceKey == deviceKey)
+    this.pkg == pkg && (this.deviceKey.isEmpty() || this.deviceKey == deviceKey)
 
 /** The device the uninstall happened on; unknown for entries from before it was recorded. */
 fun PendingUninstallProto.device() = DeviceContext(brand.ifBlank { "unknown" }, rom.ifBlank { "unknown" }, romVersion, sdk)
@@ -157,6 +157,9 @@ class PackageTelemetry(
     /** The connected device, or null if it can't be read. */
     suspend fun deviceContext(): DeviceContext? = handler.deviceContext()
 
+    /** Identifies the connected device (never sent), or null if it can't be read. */
+    suspend fun deviceKey(): String? = handler.deviceKey()
+
     /** Community scores, or null when analytics is off or they couldn't be fetched. */
     suspend fun fetchScores(preview: Boolean = false): Map<String, CommunityScore>? {
         if (!settings.analyticsEnabledFlow.first()) return null
@@ -179,12 +182,13 @@ class PackageTelemetry(
         val systemApps = apps.filter { it.isSystemApp }
         if (systemApps.isEmpty()) return
         val bootId = handler.bootId() ?: return
+        // An entry without a device could later be mistaken for one of another device.
+        val deviceKey = handler.deviceKey() ?: return
         val now = clock.now()
         val week = cohortWeekOf(now)
         val bucket = batchBucketOf(batchSize)
         val device = handler.deviceContext() ?: DeviceContext.UNKNOWN
         val fingerprint = handler.buildFingerprint().orEmpty()
-        val deviceKey = handler.deviceKey().orEmpty()
         pendingLock.withLock {
             // Again: it may have been turned off while the device was read above.
             if (!settings.analyticsEnabledFlow.first()) return
@@ -208,7 +212,7 @@ class PackageTelemetry(
             if (!settings.analyticsEnabledFlow.first()) return
             val pending = settings.pendingRebootFlow.first()
             if (pending.isEmpty()) return
-            val deviceKey = handler.deviceKey().orEmpty()
+            val deviceKey = handler.deviceKey() ?: return
             val bootId = handler.bootId()
             val events = apps.flatMap { app ->
                 val entry = pending.firstOrNull { it.isFor(app.packageName, deviceKey) } ?: return@flatMap emptyList()

@@ -89,25 +89,34 @@ class AppListViewModel(
     /** The device the [realScores] were fetched for; they are fetched again once a different one is known. */
     private var scoresFor: DeviceContext? = null
 
+    /** Whether the last fetch failed (e.g. offline); the next (re)load then tries again. */
+    private var scoresFailed = false
+
     private var scoresJob: Job? = null
 
     /** Cancels a fetch that is still running, so a late answer (for another device) can't replace a newer one. */
     private fun reloadScores() {
         val telemetry = telemetry ?: return
         scoresJob?.cancel()
+        scoresFailed = false
         scoresJob = viewModelScope.launch {
             scoresFor = telemetry.deviceContext()
-            realScores = telemetry.fetchScores(preview = _previewScores.value).orEmpty()
+            val fetched = telemetry.fetchScores(preview = _previewScores.value)
+            scoresFailed = fetched == null
+            realScores = fetched.orEmpty()
             applyScores()
         }
     }
 
-    /** A device may only become known after the start (ADB targets connect later): then per-ROM scores are due. */
-    private fun refreshScoresForDevice() {
+    /**
+     * Fetches the scores again if the last fetch failed, or if another device is connected now: one may
+     * only become known after the start (ADB targets connect later), and then per-ROM scores are due.
+     */
+    private fun refreshScores() {
         val telemetry = telemetry ?: return
         viewModelScope.launch {
             val device = telemetry.deviceContext()
-            if (analyticsOn && device != null && device != scoresFor) reloadScores()
+            if (analyticsOn && (scoresFailed || (device != null && device != scoresFor))) reloadScores()
         }
     }
 
@@ -115,8 +124,8 @@ class AppListViewModel(
         _scores.value = if (_fakeScores.value) fakeScores(_apps.toList(), telemetry?.deviceContext()) else realScores
     }
 
-    /** Whether the pending-reboot check has run since the app started. */
-    private var survivorsChecked = false
+    /** The device (and user) the pending-reboot check last ran for since the app started. */
+    private var survivorsCheckedFor: String? = null
 
     init {
         telemetry?.let { telemetry ->
@@ -212,7 +221,7 @@ class AppListViewModel(
             )
             isLoading = false
             if (_fakeScores.value) applyScores()
-            refreshScoresForDevice()
+            refreshScores()
             checkSurvivors(all)
 
             // Icons and badges load in parallel.
@@ -230,11 +239,15 @@ class AppListViewModel(
         }
     }
 
-    /** Once per app start, after the first successful load, reports uninstalls that survived a reboot. */
+    /** After the first successful load, and again when another device or user is loaded, reports uninstalls that survived a reboot. */
     private fun checkSurvivors(loaded: List<AppInfo>) {
-        if (survivorsChecked || telemetry == null || loaded.isEmpty()) return
-        survivorsChecked = true
-        viewModelScope.launch { telemetry.resolveSurvivors(loaded) }
+        if (telemetry == null || loaded.isEmpty()) return
+        viewModelScope.launch {
+            val device = telemetry.deviceKey() ?: return@launch
+            if (device == survivorsCheckedFor) return@launch
+            survivorsCheckedFor = device
+            telemetry.resolveSurvivors(loaded)
+        }
     }
 
     private suspend fun applyBloatData(bloat: Map<String, BloatData>) {

@@ -44,6 +44,7 @@ class FakeHandler(
     /** Runs before [bootId] answers, so a test can hold it back. */
     var onBootId: suspend () -> Unit = {}
     var context: DeviceContext? = null
+    var key: String? = "local"
 
     override val isAuthorized get() = authorized
     override var lastConnectionFailure: DeviceConnectionFailure? = null
@@ -54,6 +55,7 @@ class FakeHandler(
         return boot
     }
     override suspend fun deviceContext() = context
+    override suspend fun deviceKey() = key
     override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
         iconLoads++
         iconSkips += skip

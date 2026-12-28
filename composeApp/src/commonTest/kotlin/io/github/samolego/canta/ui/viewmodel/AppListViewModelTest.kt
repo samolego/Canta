@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import io.github.samolego.canta.data.CantaSettings
 import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.data.app.RemovalLevel
+import io.github.samolego.canta.data.proto.PendingUninstallProto
 import io.github.samolego.canta.generated.resources.Res
 import io.github.samolego.canta.generated.resources.canta_description
 import io.github.samolego.canta.packages.PackageDetails
@@ -15,9 +16,13 @@ import io.github.samolego.canta.ui.AppsType
 import io.github.samolego.canta.util.DeviceContext
 import io.github.samolego.canta.util.PackageTelemetry
 import io.github.samolego.canta.util.Telemetry
+import io.github.samolego.canta.util.cohortWeekOf
+import io.github.samolego.canta.util.currentTimeMillis
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -38,12 +43,15 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
+import kotlin.concurrent.Volatile
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
 class AppListViewModelTest {
 
     private val icon = ImageBitmap(1, 1)
@@ -133,17 +141,69 @@ class AppListViewModelTest {
         assertEquals(emptyMap(), viewModel.scores.value)
     }
 
-    /** Has one score for com.a in every scope, but holds back the answers for [heldRom] until [release]. */
-    private class ScoreServer(heldRom: String) {
+    @Test
+    fun reloadingRetriesScoresThatFailedButNotOnesThatLoaded() = runVmTest {
+        val server = ScoreServer()
+        server.failing = true
+        val viewModel = AppListViewModel(handler, offlineBloatRepository(), server.telemetry(handler, analytics = true))
+        server.settle()
+        assertEquals(emptyMap(), viewModel.scores.value)
+
+        server.failing = false
+        viewModel.loadApps().join()
+        viewModel.scores.first { "com.a" in it }
+
+        val requests = server.requests
+        viewModel.loadApps().join()
+        server.settle()
+        assertEquals(requests, server.requests)
+    }
+
+    @Test
+    fun survivorsAreCheckedAgainForAnotherDevice() = runVmTest {
+        val server = ScoreServer()
+        handler.apps = listOf(AppInfo(PackageDetails(packageName = "com.a", installed = false, isSystem = true)))
+        handler.key = "A"
+        handler.boot = "bootA"
+        val telemetry = server.telemetry(handler, analytics = true)
+        val week = cohortWeekOf(Clock.System.now())
+        val onB = PendingUninstallProto("com.a", "bootB1", week, "1", currentTimeMillis(), deviceKey = "B")
+        server.settings.setPendingReboot(listOf(onB))
+        val viewModel = AppListViewModel(handler, offlineBloatRepository(), telemetry)
+        viewModel.loadApps().join()
+        server.settle()
+        assertEquals(listOf(onB), server.settings.pendingRebootFlow.first())
+
+        handler.key = "B"
+        handler.boot = "bootB2"
+        viewModel.loadApps().join()
+
+        server.settings.pendingRebootFlow.first { it == listOf(onB.copy(survived = true)) }
+    }
+
+    /**
+     * Accepts events and has one score for com.a in every scope, but holds back the answers for
+     * [heldRom] until [release] and refuses everything while [failing].
+     */
+    private class ScoreServer(heldRom: String? = null) {
+        @Volatile var failing = false
+        @Volatile var requests = 0
+            private set
         val held = CompletableDeferred<Unit>()
         private val gate = CompletableDeferred<Unit>()
         val settings = CantaSettings(MemoryStorage())
         private val client = HttpClient(MockEngine { request ->
-            if ((request.body as TextContent).text.contains(heldRom)) {
+            requests++
+            if (heldRom != null && (request.body as TextContent).text.contains(heldRom)) {
                 held.complete(Unit)
                 gate.await()
             }
-            respond("""[{"pkg":"com.a","uninstalls":100,"verdict":"safe"}]""")
+            when {
+                failing -> respondError(HttpStatusCode.ServiceUnavailable)
+                request.url.encodedPath.endsWith("challenge") ->
+                    respond("""{"challenge":"00112233445566778899aabbccddeeff.1790000000","sig":"abcd"}""")
+                else -> respond("""[{"pkg":"com.a","uninstalls":100,"verdict":"safe"}]""")
+            }
         })
 
         suspend fun telemetry(handler: FakeHandler, analytics: Boolean): PackageTelemetry {
@@ -151,11 +211,13 @@ class AppListViewModelTest {
             return PackageTelemetry(handler, Telemetry(client, "android", CoroutineScope(Job()), { analytics }), settings)
         }
 
-        /** Real time, as the client answers on its own threads: enough for a late answer to be applied. */
         suspend fun release() {
             gate.complete(Unit)
-            withContext(Dispatchers.Default) { delay(300) }
+            settle()
         }
+
+        /** Real time, as the client answers on its own threads: enough for an answer to be applied. */
+        suspend fun settle() = withContext(Dispatchers.Default) { delay(500) }
     }
 
     @Test

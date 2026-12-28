@@ -159,8 +159,8 @@ interface CantaHandler {
 
     /**
      * Identifies the connected device (a hash, never sent) so pending uninstalls are only
-     * resolved against the device they happened on; null when the handler always talks to
-     * the same device or it can't be read.
+     * resolved against the device they happened on; null when it can't be read. A handler that
+     * always talks to the same device returns a constant.
      */
     suspend fun deviceKey(): String? = null
 
