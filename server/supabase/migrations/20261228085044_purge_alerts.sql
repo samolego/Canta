@@ -3,7 +3,6 @@
 
 delete from private.alerts where day < (now() at time zone 'utc')::date - 29;
 
--- Same job as before (same name replaces it), plus the alerts delete.
 select cron.schedule(
     'canta-daily-purge',
     '5 0 * * *',
