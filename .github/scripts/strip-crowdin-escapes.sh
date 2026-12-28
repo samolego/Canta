@@ -4,4 +4,4 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../../composeApp/src/commonMain/composeResources"
-sed -i -E "s/\\\\(['\"])/\\1/g" values-*/strings.xml
+perl -pi -e "s/\\\\(['\"])/\$1/g" values-*/strings.xml

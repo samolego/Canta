@@ -1,9 +1,15 @@
 name: 🧹 Strip Crowdin Escapes
 
 on:
+  # Crowdin's commits carry "[ci skip]", which suppresses push (and pull_request)
+  # runs for them. Push still covers manual pushes; schedule and workflow_dispatch
+  # aren't affected by "[ci skip]", so they catch Crowdin's own syncs.
   push:
     branches:
       - l10n_master
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
 
 # Crowdin pushes one commit per language in quick succession; only the latest run matters
 concurrency:
@@ -18,14 +24,30 @@ jobs:
     name: 🧹 Strip Android escapes
     runs-on: ubuntu-latest
     steps:
+      # Crowdin deletes the branch once its PR is merged
+      - name: 🔎 Check for l10n_master
+        id: branch
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" l10n_master; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "l10n_master doesn't exist, nothing to do"
+          fi
+
+      # Scheduled and manual runs start on the default branch, so pin the ref
       - name: ⬇️ Checkout repository
+        if: steps.branch.outputs.exists == 'true'
         uses: actions/checkout@v4
+        with:
+          ref: l10n_master
 
       - name: 🧹 Strip escapes
+        if: steps.branch.outputs.exists == 'true'
         run: .github/scripts/strip-crowdin-escapes.sh
 
       # Pushes made with GITHUB_TOKEN don't trigger workflows, so this can't loop
       - name: 📤 Commit & push
+        if: steps.branch.outputs.exists == 'true'
         run: |
           if git diff --quiet; then
             echo "No escapes to strip"
@@ -34,4 +56,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "Strip Android escapes from Crowdin translations [ci skip]"
-          git push
+          # Crowdin may push while this runs; rebase onto its commits and retry
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            git pull --rebase
+          done
+          echo "Failed to push after 3 attempts"
+          exit 1
