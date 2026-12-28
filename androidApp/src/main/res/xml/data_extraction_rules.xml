@@ -1,19 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
--->
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and higher; keep in sync with backup_rules.xml. -->
 <data-extraction-rules>
+    <!-- Only the presets: with an include, everything else is left out. The settings hold pending
+         uninstalls and the build fingerprint, and crash reports stay on the device (see privacy_policy.md). -->
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <include domain="file" path="datastore/presets.pb" />
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="file" path="datastore/presets.pb" />
     </device-transfer>
-    -->
 </data-extraction-rules>

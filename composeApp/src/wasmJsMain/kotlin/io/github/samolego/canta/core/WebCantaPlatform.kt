@@ -13,19 +13,25 @@ class WebCantaPlatform : AdbCantaPlatform(TAG) {
         const val TAG = "WebCantaPlatform"
     }
 
-    override fun openUrl(url: String) {
-        try {
+    override fun openUrl(url: String): Boolean {
+        return try {
             jsWindowOpen(url)
+            true
         } catch (e: Exception) {
-            LogUtils.e(TAG, "Failed to open URL '$url'", e)
+            // Without the query, which can hold a crash report. The exception's message may repeat the URL.
+            LogUtils.e(TAG, "Failed to open URL '${url.substringBefore('?')}' (${e::class.simpleName})")
+            false
         }
     }
 
-    override fun copyToClipboard(text: String) {
-        try {
+    /** The browser copies in the background; a rejection only shows up in its console. */
+    override fun copyToClipboard(text: String): Boolean {
+        return try {
             jsCopyText(text)
+            true
         } catch (e: Exception) {
             LogUtils.e(TAG, "Failed to copy to clipboard", e)
+            false
         }
     }
 

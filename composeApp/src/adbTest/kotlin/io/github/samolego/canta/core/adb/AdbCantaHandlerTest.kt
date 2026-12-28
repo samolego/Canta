@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -32,6 +33,7 @@ class AdbCantaHandlerTest {
         val sdk: Int = 34,
         val currentUser: Int = 0,
         var crashAfterResults: Int? = null,
+        private val iconsBreakOff: Boolean = false,
     ) : AdbTransport {
         val commands = mutableListOf<String>()
         val pushes = mutableListOf<String>()
@@ -58,6 +60,7 @@ class AdbCantaHandlerTest {
                     emit(HelperFraming.encodeLine(AppIcon.serializer(), AppIcon("android", PNG)))
                     emit(HelperFraming.encodeLine(AppIcon.serializer(), AppIcon("com.broken", byteArrayOf(1, 2, 3))))
                     emit(HelperFraming.encodeLine(AppIcon.serializer(), AppIcon("com.a", PNG)))
+                    if (iconsBreakOff) throw ShellCommandException(command, exitCode = 137, stderr = "connection lost")
                 }
                 "uninstall", "reinstall" -> args.drop(1).filter { it != "--reset" }.forEachIndexed { index, name ->
                     if (index == crashAfterResults) throw ShellCommandException(command, exitCode = 137, stderr = "connection lost")
@@ -217,6 +220,26 @@ class AdbCantaHandlerTest {
     fun iconsStreamInOrderSkippingNoiseAndUndecodableImages() = runTest {
         val icons = TestHandler(FakeDevice()).loadIcons().toList()
         assertEquals(listOf("android", "com.a"), icons.map { it.first })
+    }
+
+    @Test
+    fun anIconStreamThatBreaksOffFailsAfterTheIconsItSent() = runTest {
+        val handler = TestHandler(FakeDevice(iconsBreakOff = true))
+        // Many times: the failure must never overtake the icons, which are decoded on other threads.
+        repeat(1000) {
+            val icons = mutableListOf<String>()
+            assertFailsWith<IconStreamException> {
+                handler.loadIcons().collect { (packageName, _) -> icons += packageName }
+            }
+            assertEquals(listOf("android", "com.a"), icons)
+        }
+    }
+
+    @Test
+    fun withoutTheHelperOrADeviceIconsFailInsteadOfBeingEmpty() = runTest {
+        val noHelper = TestHandler(FakeDevice(remoteHash = null, pushFixesHash = false))
+        assertFailsWith<IconStreamException> { noHelper.loadIcons().toList() }
+        assertFailsWith<IconStreamException> { TestHandler(FakeDevice(), connected = false).loadIcons().toList() }
     }
 
     @Test

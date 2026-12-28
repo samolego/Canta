@@ -13,13 +13,12 @@
     <string name="filter">Filter</string>
     <string name="expand">Erweitern</string>
     <string name="collapse">Einklappen</string>
-    <string name="badge_disabled">DEAKTIVIERT</string>
     <string name="helper_notice">Canta platziert einen kleinen Helfer in /data/local/tmp auf dem Gerät, um Apps zu lesen und zu verwalten. Er läuft nur, wenn Canta ihn nutzt.</string>
     <string name="device_android_too_old">Dieses Gerät läuft mit einer älteren Android-Version als 9, die Canta nicht unterstützt.</string>
     <string name="helper_unavailable">Canta-Helfer konnte nicht auf dem Gerät eingerichtet werden. Überprüfe, ob es verbunden und autorisiert ist, und versuche es dann erneut.</string>
     <string name="tab_installed">Installierte Apps</string>
     <string name="tab_uninstalled">Deinstallierte Apps</string>
-    <string name="cannot_uninstall_canta">Can\'ta ouch this!</string>
+    <string name="cannot_uninstall_canta">Can'ta ouch this!</string>
     <string name="device_unreachable">Das Gerät konnte nicht erreicht werden. Stelle sicher, dass es verbunden und autorisiert ist.</string>
     <string name="app_size"></string>
     <string name="uninstall">Deinstallieren</string>
@@ -64,8 +63,6 @@
     <string name="no_warranty_content">Diese App bietet App-Entfernungs-Empfehlungen basierend auf Informationen Dritter. Diese Empfehlungen sind rein informativer Natur und garantieren keine Sicherheit oder Kompatibilität mit deinem spezifischen Gerät. Das Deinstallieren von Systemapps kann unerwartete Probleme verursachen, einschließlich aber nicht beschränkt auf: Funktionsverlust, Systeminstabilität, Bootloops des Geräts, Datenverlust usw. Der Entwickler dieser App ist nicht verantwortlich für Schäden an deinem Gerät, die durch das Befolgen der bereitgestellten Empfehlungen entstehen.</string>
     <string name="disclaimer">Haftungsausschluss – Keine Gewährleistung</string>
     <string name="proceed_at_own_risk">Durch Klicken auf „Weiter“ erklärst du dich einverstanden, die App auf eigene Verantwortung zu nutzen.</string>
-    <string name="never_show_again">Diese Nachricht nicht mehr anzeigen</string>
-    <string name="proceed">Weiter</string>
     <string name="confirm_uninstall_description">Ob der Dialog zur Bestätigung der Deinstallationsaktion angezeigt werden soll.</string>
     <string name="select_all">Alle auswählen</string>
     <string name="select_all_tip">Tippe noch %1$d Mal, um die „Alle auswählen“-Funktion zu aktivieren.</string>
@@ -138,7 +135,7 @@
     <string name="pick_device_description">Verbinde dein Android-Gerät über USB und wähle es im Browser-Dialog aus. Aktiviere das USB-Debugging auf dem Gerät und bestätige die Berechtigungsabfrage auf dem Bildschirm.</string>
     <string name="webusb_not_supported_title">WebUSB wird nicht unterstützt</string>
     <string name="webusb_not_supported_description">Dieser Browser kann nicht auf USB-Geräte zugreifen. Öffne Canta in einem Chromium-basierten Browser (z. B. Chrome, Brave, Edge, Vivaldi) auf einem Computer, um dein Smartphone zu verbinden.</string>
-    <string name="device_access_denied">Der Zugriff auf das USB-Gerät wurde verweigert. Trenne es ab und stecke es wieder an, erlaube den Zugriff erneut mit \"Gerät auswählen\" und stelle sicher, dass kein anderes Programm (z. B. adb) das Gerät verwendet.</string>
+    <string name="device_access_denied">Der Zugriff auf das USB-Gerät wurde verweigert. Trenne es ab und stecke es wieder an, erlaube den Zugriff erneut mit "Gerät auswählen" und stelle sicher, dass kein anderes Programm (z. B. adb) das Gerät verwendet.</string>
     <string name="device_access_denied_linux">Der Zugriff auf das USB-Gerät wurde verweigert. Unter Linux benötigen Browser die Berechtigung, um USB-Geräte zu öffnen: Installiere die udev-Regeln für dein Handy (z.B. das Paket android-udev-rules), ziehe das Gerät dann ab und stecke es wieder ein.</string>
     <string name="device_access_denied_windows">Der Zugriff auf das USB-Gerät wurde verweigert. Unter Windows benötigt die ADB-Schnittstelle des Telefons einen WinUSB-Treiber: Installiere ihn mit Zadig, ziehe das Telefon dann ab und stecke es wieder ein.</string>
     <string name="device_connection_failed">Verbindung zum Gerät konnte nicht hergestellt werden: %1$s</string>

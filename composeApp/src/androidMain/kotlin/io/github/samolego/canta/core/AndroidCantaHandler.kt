@@ -1,5 +1,6 @@
 package io.github.samolego.canta.core
 
+import io.github.samolego.canta.util.BOOT_COUNT_PREFIX
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -20,7 +21,10 @@ import io.github.samolego.canta.packages.loadIconBitmap
 import io.github.samolego.canta.packages.readSafely
 import io.github.samolego.canta.packages.toPackageDetails
 import io.github.samolego.canta.ui.component.APP_ICON_SIZE
+import io.github.samolego.canta.util.DeviceContext
 import io.github.samolego.canta.util.LogUtils
+import io.github.samolego.canta.util.deviceContextOf
+import io.github.samolego.canta.util.parseGetprop
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -42,6 +46,9 @@ class AndroidCantaHandler(
 
     private companion object {
         const val TAG = "AndroidCantaHandler"
+
+        /** Icons rendered at the same time, at most. */
+        const val MAX_ICON_RENDERS = 3
     }
 
     private val packageManager: PackageManager get() = context.packageManager
@@ -55,6 +62,15 @@ class AndroidCantaHandler(
      * our work on it would freeze the UI until the queue drains.
      */
     private val packageDispatcher = Dispatchers.IO.limitedParallelism(Runtime.getRuntime().availableProcessors())
+
+    /**
+     * Icon renders get fewer threads than package reads: on some ROMs each
+     * one decodes the full-size icon (a few MB) before scaling it down, so
+     * one per core could hold tens of MB at once.
+     */
+    private val iconDispatcher = Dispatchers.IO.limitedParallelism(
+        Runtime.getRuntime().availableProcessors().coerceAtMost(MAX_ICON_RENDERS)
+    )
 
     private val iconSizePx: Int
         get() = (APP_ICON_SIZE.value * context.resources.displayMetrics.density).roundToInt()
@@ -83,12 +99,13 @@ class AndroidCantaHandler(
      * Renders icons in parallel but emits them in display order, so the list
      * fills in top-down while the rest are still rendering.
      */
-    override fun loadIcons(): Flow<Pair<String, ImageBitmap>> = flow {
+    override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> = flow {
         val appInfos = packages.associate { (details, appInfo) -> details.packageName to appInfo }
         val sizePx = iconSizePx
         coroutineScope {
-            val icons = packages.map { it.first }.inDisplayOrder().map { details ->
-                async(packageDispatcher) {
+            val wanted = packages.map { it.first }.filter { it.packageName !in skip }
+            val icons = wanted.inDisplayOrder().map { details ->
+                async(iconDispatcher) {
                     appInfos[details.packageName]
                         ?.let { packageManager.loadIconBitmap(it, sizePx) }
                         ?.let { details.packageName to it.asImageBitmap() }
@@ -115,6 +132,66 @@ class AndroidCantaHandler(
             }
         }
         deferred.await()
+    }
+
+    /**
+     * The kernel's boot id. Shizuku here only exposes binder calls, not a
+     * shell, and the file is readable by apps anyway; falls back to the boot
+     * counter if the read is denied.
+     */
+    override suspend fun bootId(): String? = withContext(Dispatchers.IO) {
+        runCatching { java.io.File("/proc/sys/kernel/random/boot_id").readText().trim() }
+            .getOrNull()?.takeIf { it.isNotEmpty() }
+            ?: runCatching {
+                BOOT_COUNT_PREFIX + android.provider.Settings.Global.getInt(context.contentResolver, "boot_count")
+            }.getOrNull()
+    }
+
+    override suspend fun buildFingerprint(): String? = android.os.Build.FINGERPRINT.takeIf { it.isNotEmpty() }
+
+    /** Always this phone. */
+    override suspend fun deviceKey(): String = "local"
+
+    /**
+     * Compares the user's `firstInstallTime` with the boot time. From API 33 on it is per user
+     * and `pm install-existing` sets it to the reinstall time (verified on Android 14), while
+     * `lastUpdateTime` stays at the system image's; the latter also changes on store updates,
+     * so it is ignored. Before API 33 `firstInstallTime` isn't per user: unknown.
+     */
+    override suspend fun installedSinceBoot(packageName: String): Boolean? = withContext(Dispatchers.IO) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return@withContext null
+        runCatching {
+            val info = packageManager.getPackageInfo(packageName, PackageManager.MATCH_UNINSTALLED_PACKAGES)
+            val bootTime = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime()
+            info.firstInstallTime > bootTime
+        }.getOrNull()
+    }
+
+    @Volatile
+    private var deviceContext: DeviceContext? = null
+
+    /**
+     * Runs `getprop` as the app's own process and keeps only the handful of
+     * properties [deviceContextOf] needs; falls back to [android.os.Build]
+     * for the brand and API level when it can't run.
+     */
+    override suspend fun deviceContext(): DeviceContext? = deviceContext ?: withContext(Dispatchers.IO) {
+        val props = runCatching {
+            val process = Runtime.getRuntime().exec("getprop")
+            try {
+                parseGetprop(process.inputStream.bufferedReader().readText())
+            } finally {
+                process.destroy()
+            }
+        }.onFailure { LogUtils.w(TAG, "getprop failed: $it") }.getOrNull().orEmpty()
+        val withFallback = props.toMutableMap().apply {
+            putIfAbsent("ro.product.manufacturer", android.os.Build.MANUFACTURER)
+            putIfAbsent("ro.build.version.sdk", android.os.Build.VERSION.SDK_INT.toString())
+        }
+        deviceContextOf(withFallback).also {
+            LogUtils.i(TAG, "Device context: $it")
+            deviceContext = it
+        }
     }
 
     override suspend fun packageExists(packageName: String): Boolean =

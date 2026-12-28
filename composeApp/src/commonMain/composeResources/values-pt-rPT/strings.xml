@@ -13,7 +13,6 @@
     <string name="filter">Filtrar</string>
     <string name="expand">Expandir</string>
     <string name="collapse">Colapsar</string>
-    <string name="badge_disabled">DESATIVADO</string>
     <string name="helper_notice">O Canta coloca um pequeno auxiliar em /data/local/tmp no dispositivo para ler e gerir aplicativos. Este apenas é executado enquanto o Canta o utiliza.</string>
     <string name="device_android_too_old">Este dispositivo executa uma versão do Android com mais de 9 anos que o Canta não suporta.</string>
     <string name="helper_unavailable">Não foi possível configurar o auxiliar do Canta no dispositivo. Verifique se este está ligado e autorizado e, depois, tente novamente.</string>
@@ -63,13 +62,11 @@
     <string name="app_version">Versão do aplicativo:%1$s</string>
     <string name="no_warranty_content">Este aplicativo fornece recomendações de remoção de aplicativos com base em informações de terceiros. Essas recomendações são de natureza informativa e não garantem a segurança ou compatibilidade com o seu dispositivo em específico. Desinstalar aplicativos do sistema pode causar problemas inesperados, incluindo, entre outros: perda de funcionalidade, instabilidade do sistema, bootloops, perda de dados, etc. O programador deste aplicativo não se responsabiliza por quaisquer danos causados ao seu dispositivo resultantes da observância das recomendações fornecidas.</string>
     <string name="disclaimer">Aviso - Sem Garantia</string>
-    <string name="proceed_at_own_risk">Ao clicar em \"Continuar\", concorda em utilizar este aplicativo por sua conta e risco.</string>
-    <string name="never_show_again">Não mostrar esta mensagem novamente</string>
-    <string name="proceed">Proceder</string>
+    <string name="proceed_at_own_risk">Ao clicar em "Continuar", concorda em utilizar este aplicativo por sua conta e risco.</string>
     <string name="confirm_uninstall_description">Se deve ou não mostrar a caixa de diálogo para confirmar a ação de desinstalação.</string>
     <string name="select_all">Selecionar todos</string>
     <string name="select_all_tip">Toque em %1$d diversas vezes para ativar a funcionalidade selecionar de tudo.</string>
-    <string name="select_all_enabled">Selecionar tudo foi ativado  o modo \"Recomendado\".</string>
+    <string name="select_all_enabled">Selecionar tudo foi ativado  o modo "Recomendado".</string>
     <string name="reset_to_factory_version">Repor versão de fábrica</string>
     <string name="import_preset">Importar predefinição</string>
     <string name="import_preset_description">Importar uma predefinição da área de transferência ou colar texto JSON diretamente.</string>
@@ -138,7 +135,7 @@
     <string name="pick_device_description">Ligue o seu dispositivo Android via USB e, em seguida, selecione-o na janela que aparece no navegador. Ative a depuração USB no dispositivo e aceite o pedido de autorização.</string>
     <string name="webusb_not_supported_title">O WebUSB não é suportado</string>
     <string name="webusb_not_supported_description">Este navegador não consegue aceder a dispositivos USB. Abra o Canta num navegador baseado em Chromium (por exemplo, Chrome, Brave, Edge, Vivaldi) num computador para ligar o seu telemóvel.</string>
-    <string name="device_access_denied">O acesso ao dispositivo USB foi recusado. Desligue-o e volte a ligá-lo, conceda o acesso novamente através de \"Selecionar dispositivo\" e certifique-se de que nenhum outro programa (como o adb) está a utilizar o dispositivo.</string>
+    <string name="device_access_denied">O acesso ao dispositivo USB foi recusado. Desligue-o e volte a ligá-lo, conceda o acesso novamente através de "Selecionar dispositivo" e certifique-se de que nenhum outro programa (como o adb) está a utilizar o dispositivo.</string>
     <string name="device_access_denied_linux">O acesso ao dispositivo USB foi negado. No Linux, os navegadores necessitam de permissão para abrir dispositivos USB: instale as regras `udev` para o seu telemóvel (por exemplo, o pacote `android-udev-rules`), desligue-o e volte a ligá-lo.</string>
     <string name="device_access_denied_windows">O acesso ao dispositivo USB foi recusado. No Windows, a interface ADB do telemóvel necessita de um controlador WinUSB: instale-o com o Zadig, desligue o telemóvel e volte a ligá-lo.</string>
     <string name="device_connection_failed">Não foi possível ligar ao dispositivo: %1$s</string>

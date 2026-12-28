@@ -13,7 +13,6 @@
     <string name="filter">Φίλτρα</string>
     <string name="expand">Επέκταση</string>
     <string name="collapse">Απόκρυψη</string>
-    <string name="badge_disabled">ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΟ</string>
     <string name="helper_notice">Το Canta τοποθετεί ένα μικρό βοηθό στο /data/local/tmp στη συσκευή για να διαβάζει και να διαχειρίζεται εφαρμογές. Λειτουργεί μόνο όταν το χρησιμοποιεί Canta.</string>
     <string name="device_android_too_old">Αυτή η συσκευή τρέχει μια έκδοση Android, παλαιότερη από 9, η οποία δεν υποστηρίζεται από τη Canta.</string>
     <string name="helper_unavailable">Δεν ήταν δυνατή η ρύθμιση του βοηθού του Canta στη συσκευή. Ελέγξτε ότι είναι συνδεδεμένο και εξουσιοδοτημένο και προσπαθήστε ξανά.</string>
@@ -64,8 +63,6 @@
     <string name="no_warranty_content">Αυτή η εφαρμογή παρέχει συστάσεις κατάργησης εφαρμογών με βάση πληροφορίες τρίτων. Αυτές οι συστάσεις έχουν καθαρά ενημερωτικό χαρακτήρα και δεν εγγυώνται την ασφάλεια ή τη συμβατότητα με τη συγκεκριμένη συσκευή σας. Η απεγκατάσταση εφαρμογών συστήματος μπορεί να προκαλέσει απροσδόκητα προβλήματα, όπως, μεταξύ άλλων: απώλεια λειτουργικότητας, αστάθεια του συστήματος, bootloop της συσκευής, απώλεια δεδομένων κ.λπ. Ο προγραμματιστής αυτής της εφαρμογής δεν φέρει καμία ευθύνη για τυχόν ζημιές που ενδέχεται να προκληθούν στη συσκευή σας ως αποτέλεσμα της τήρησης των παρεχόμενων συστάσεων.</string>
     <string name="disclaimer">Αποποίηση ευθύνης - Χωρίς εγγύηση</string>
     <string name="proceed_at_own_risk">Πατώντας «Συνέχεια», συμφωνείτε να χρησιμοποιήσετε αυτήν την εφαρμογή με δική σας ευθύνη.</string>
-    <string name="never_show_again">Να μην εμφανιστεί ξανά αυτό το μήνυμα</string>
-    <string name="proceed">Συνέχεια</string>
     <string name="confirm_uninstall_description">Αν θα εμφανίζεται το παράθυρο επιβεβαίωσης για την ενέργεια απεγκατάστασης.</string>
     <string name="select_all">Επιλογή όλων</string>
     <string name="select_all_tip">Πατήστε ακόμη %1$d φορές για να ενεργοποιήσετε τη λειτουργία επιλογής όλων.</string>
@@ -138,9 +135,9 @@
     <string name="pick_device_description">Connect your Android device over USB, then pick it in the browser prompt. Enable USB debugging on the device and accept the authorization prompt on its screen.</string>
     <string name="webusb_not_supported_title">Το WebUSB δεν υποστηρίζεται</string>
     <string name="webusb_not_supported_description">Αυτό το πρόγραμμα περιήγησης δεν μπορεί να έχει πρόσβαση σε συσκευές USB. Ανοίξτε το Canta σε πρόγραμμα περιήγησης βασισμένο στο Chromium (π.χ. Chrome, Brave, Edge, Vivaldi) σε έναν υπολογιστή για να συνδέσετε το τηλέφωνό σας.</string>
-    <string name="device_access_denied">Access to the USB device was denied. Unplug it and plug it back in, grant access again with \"Pick device\", and make sure no other program (such as adb) is using the device.</string>
+    <string name="device_access_denied">Access to the USB device was denied. Unplug it and plug it back in, grant access again with "Pick device", and make sure no other program (such as adb) is using the device.</string>
     <string name="device_access_denied_linux">Access to the USB device was denied. On Linux, browsers need permission to open USB devices: install udev rules for your phone (e.g. the android-udev-rules package), then unplug it and plug it back in.</string>
-    <string name="device_access_denied_windows">Access to the USB device was denied. On Windows, the phone\'s ADB interface needs a WinUSB driver: install it with Zadig, then unplug the phone and plug it back in.</string>
+    <string name="device_access_denied_windows">Access to the USB device was denied. On Windows, the phone's ADB interface needs a WinUSB driver: install it with Zadig, then unplug the phone and plug it back in.</string>
     <string name="device_connection_failed">Αδυναμία σύνδεσης στη συσκευή: %1$s</string>
     <string name="device_no_longer_available">Η επιλεγμένη συσκευή δεν είναι πλέον διαθέσιμη. Παρακαλώ επιλέξτε την ξανά.</string>
     <string name="device_busy">Η συσκευή χρησιμοποιείται ήδη από άλλο πρόγραμμα ή καρτέλα περιήγησης. Κλείστε οτιδήποτε άλλο που τη χρησιμοποιεί, αποσυνδέστε τη συσκευή και συνδέστε την ξανά, μετά επιλέξτε την πάλι.</string>

@@ -13,7 +13,6 @@
     <string name="filter">Filtro</string>
     <string name="expand">Ampliar</string>
     <string name="collapse">Reducir</string>
-    <string name="badge_disabled">DESACTIVADO</string>
     <string name="helper_notice">Canta coloca un pequeño módulo auxiliar en /data/local/tmp para leer y gestionar las aplicaciones. Solo se ejecuta mientras la aplicación lo utiliza.</string>
     <string name="device_android_too_old">Este dispositivo usa una versión de Android anterior a la 9 y no es compatible con Canta.</string>
     <string name="helper_unavailable">No se pudo configurar el asistente de Canta en el dispositivo. Comprueba que esté conectado y autorizado, y vuelve a intentarlo.</string>
@@ -64,12 +63,10 @@
     <string name="no_warranty_content">Esta aplicación proporciona recomendaciones para desinstalar aplicaciones según información de terceros. Estas recomendaciones son solo con fines informativos y no garantizan la seguridad ni la compatibilidad con tu dispositivo. La eliminación de aplicaciones del sistema puede causar problemas inesperados, incluidos, entre otros: pérdida de funcionalidad, inestabilidad del sistema, reinicios continuos del dispositivo, pérdida de datos, etc. El desarrollador de esta aplicación no se hace responsable de cualquier daño causado a tu dispositivo como resultado de seguir las recomendaciones proporcionadas.</string>
     <string name="disclaimer">Exención de responsabilidad - Sin garantía</string>
     <string name="proceed_at_own_risk">Si pulsas «Continuar», aceptas usar esta app bajo tu propia responsabilidad.</string>
-    <string name="never_show_again">No volver a mostrar</string>
-    <string name="proceed">Continuar</string>
     <string name="confirm_uninstall_description">Indicar si se debe mostrar el diálogo para confirmar la desinstalación.</string>
     <string name="select_all">Seleccionar todo</string>
     <string name="select_all_tip">Toca %1$d veces más para activar la función de seleccionar todo.</string>
-    <string name="select_all_enabled">Se ha activado Seleccionar todo para el tipo de filtro \"Recomendado\".</string>
+    <string name="select_all_enabled">Se ha activado Seleccionar todo para el tipo de filtro "Recomendado".</string>
     <string name="reset_to_factory_version">Restablecer a la versión de fábrica</string>
     <string name="import_preset">Importar preajuste</string>
     <string name="import_preset_description">Importa un preajuste desde el portapapeles o pega directamente el texto JSON.</string>

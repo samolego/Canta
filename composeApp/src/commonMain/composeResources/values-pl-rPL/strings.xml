@@ -13,7 +13,6 @@
     <string name="filter">Filtr</string>
     <string name="expand">Rozwiń</string>
     <string name="collapse">Zwiń</string>
-    <string name="badge_disabled">WYŁĄCZONY</string>
     <string name="helper_notice">Canta umieszcza mały pomocnik w /data/local/tmp na urządzeniu do odczytu i zarządzania aplikacjami. Działa tylko wtedy gdy Canta go używa.</string>
     <string name="device_android_too_old">To urządzenie używa wersji Androida starszej niż 9 którego Canta nie obsługuje.</string>
     <string name="helper_unavailable">Nie można skonfigurować pomocnika Canta na urządzeniu. Sprawdź, czy jest podłączony i autoryzowany a następnie spróbuj ponownie.</string>
@@ -72,8 +71,6 @@
     <string name="no_warranty_content">Ta aplikacja dostarcza rekomendacje dotyczące usuwania aplikacji na podstawie informacji od stron trzecich. Te rekomendacje mają charakter informacyjny i nie gwarantują bezpieczeństwa ani kompatybilności z Twoim konkretnym urządzeniem. Odinstalowywanie aplikacji systemowych może prowadzić do nieoczekiwanych problemów, w tym między innymi: utratę funkcjonalności, niestabilność systemu, bootlopów, utratę danych itp. Twórca tej aplikacji nie ponosi odpowiedzialności za jakiekolwiek szkody wyrządzone Twojemu urządzeniu w wyniku stosowania się do dostarczonych rekomendacji.</string>
     <string name="disclaimer">Uwaga! Brak gwarancji</string>
     <string name="proceed_at_own_risk">Wybierając „Kontynuuj”, zgadzasz się na korzystanie z tej aplikacji na własne ryzyko.</string>
-    <string name="never_show_again">Nie pokazuj ponownie</string>
-    <string name="proceed">Kontynuuj</string>
     <string name="confirm_uninstall_description">Czy pokazywać okno dialogowe w celu potwierdzenia odinstalowania?</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="select_all_tip">Stuknij jeszcze %1$d razy, aby włączyć funkcję zaznaczania wszystkiego.</string>
@@ -146,7 +143,7 @@
     <string name="pick_device_description">Podłącz swoje urządzenie z Androidem przez USB a następnie wybierz je we wskazówce przeglądarki. Włącz debugowanie USB na urządzeniu i zaakceptuj na ekranie monit o autoryzacji.</string>
     <string name="webusb_not_supported_title">WebUSB nie jest obsługiwany</string>
     <string name="webusb_not_supported_description">Ta przeglądarka nie może uzyskać dostępu do urządzeń USB. Otwórz aplikację Canta w przeglądarce bazującej na Chromium (np. Chrome, Brave, Edge, Vivaldi) na komputerze aby połączyć telefon.</string>
-    <string name="device_access_denied">Odmowa dostępu do urządzenia USB. Odłącz i podłącz ponownie, zezwól na dostęp z \"Wybierz urządzenie\", i upewnij się że żaden inny program (jak adb) nie używa urządzenia.</string>
+    <string name="device_access_denied">Odmowa dostępu do urządzenia USB. Odłącz i podłącz ponownie, zezwól na dostęp z "Wybierz urządzenie", i upewnij się że żaden inny program (jak adb) nie używa urządzenia.</string>
     <string name="device_access_denied_linux">Odmowa dostępu do urządzenia USB. W systemie Linux przeglądarki potrzebują uprawnień do otwierania urządzeń USB: reguły instalacji udev dla Twojego telefonu (e. . pakiet reguł android-udev), następnie odłącz i podłącz ponownie.</string>
     <string name="device_access_denied_windows">Odmowa dostępu do urządzenia USB. W systemie Windows interfejs ADB telefonu wymaga sterownika WinUSB: zainstaluj go za pomocą Zadig a następnie odłącz telefon i podłącz ponownie.</string>
     <string name="device_connection_failed">Nie można połączyć się z urządzeniem: %1$s</string>

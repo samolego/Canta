@@ -13,7 +13,6 @@
     <string name="filter">تصفية</string>
     <string name="expand">توسيع</string>
     <string name="collapse">طي</string>
-    <string name="badge_disabled">معطّل</string>
     <string name="helper_notice">يضع Canta أداة مساعدة صغيرة في المسار /data/local/tmp على الجهاز لقراءة التطبيقات وإدارتها. وتعمل هذه الأداة فقط أثناء استخدام Canta لها.</string>
     <string name="device_android_too_old">يعمل هذا الجهاز بإصدار أندرويد أقدم من 9، وهو غير مدعوم في Canta.</string>
     <string name="helper_unavailable">تعذّر إعداد أداة Canta المساعدة على الجهاز. تأكّد من اتصال الجهاز ومنح الإذن له، ثم حاول مرة أخرى.</string>
@@ -79,13 +78,11 @@
     <string name="app_version">إصدار التطبيق: %1$s</string>
     <string name="no_warranty_content">يوفر هذا التطبيق توصيات إزالة التطبيق بناءً على معلومات الطرف الثالث. هذه التوصيات المعلوماتية في الطبيعة ولا تضمن السلامة أو التوافق مع جهازك المحدد. يمكن أن تتسبب تطبيق تطبيقات النظام في حدوث مشكلات غير متوقعة ، بما في ذلك على سبيل المثال لا الحصر: فقدان الوظائف ، وعدم الاستقرار في النظام ، وتجهيزات الجهاز ، وفقدان البيانات ، وما إلى ذلك. مطور هذا التطبيق غير مسؤول عن أي ضرر يتم لحضن جهازك الناتج عن اتباع التوصيات المقدمة.</string>
     <string name="disclaimer">إخلاء المسئولية - لا ضمان</string>
-    <string name="proceed_at_own_risk">بالنقر فوق \"متابعة\", فإنك توافق على استخدام هذا التطبيق على مسؤوليتك الخاصة.</string>
-    <string name="never_show_again">لا تظهر هذه الرسالة مرة أخرى</string>
-    <string name="proceed">متابعة</string>
-    <string name="confirm_uninstall_description">إظهار مربع حوار التأكيد دائمًا عند النقر فوق \"إلغاء التثبيت/التغيير\"</string>
+    <string name="proceed_at_own_risk">بالنقر فوق "متابعة", فإنك توافق على استخدام هذا التطبيق على مسؤوليتك الخاصة.</string>
+    <string name="confirm_uninstall_description">إظهار مربع حوار التأكيد دائمًا عند النقر فوق "إلغاء التثبيت/التغيير"</string>
     <string name="select_all">حدّد الكل</string>
     <string name="select_all_tip">انقر على %1$d عددة مرات لتحديد الكل</string>
-    <string name="select_all_enabled">تم تمكين حدد الكل لنوع التصفية \"موصى به\".</string>
+    <string name="select_all_enabled">تم تمكين حدد الكل لنوع التصفية "موصى به".</string>
     <string name="reset_to_factory_version">إعادة ضبط إلى إصدار المصنع</string>
     <string name="import_preset">استيراد الإعداد المسبق</string>
     <string name="import_preset_description">استيراد مسبقًا من الحافظة أو لصق نص JSON مباشرة.</string>
@@ -154,7 +151,7 @@
     <string name="pick_device_description">وصّل جهاز أندرويد عبر USB، ثم اختره من نافذة المتصفح. فعّل تصحيح أخطاء USB على الجهاز واقبل طلب الإذن على شاشته.</string>
     <string name="webusb_not_supported_title">تقنية WebUSB غير مدعومة</string>
     <string name="webusb_not_supported_description">لا يمكن لهذا المتصفح الوصول إلى أجهزة USB. افتح Canta في متصفح مبني على Chromium (مثل Chrome أو Brave أو Edge أو Vivaldi) على حاسوب لتوصيل هاتفك.</string>
-    <string name="device_access_denied">تم رفض الوصول إلى جهاز USB. افصله وأعد توصيله، وامنح الإذن مرة أخرى عبر \"اختيار جهاز\"، وتأكّد من عدم استخدام أي برنامج آخر (مثل adb) للجهاز.</string>
+    <string name="device_access_denied">تم رفض الوصول إلى جهاز USB. افصله وأعد توصيله، وامنح الإذن مرة أخرى عبر "اختيار جهاز"، وتأكّد من عدم استخدام أي برنامج آخر (مثل adb) للجهاز.</string>
     <string name="device_access_denied_linux">تم رفض الوصول إلى جهاز USB. على نظام Linux، تحتاج المتصفحات إلى إذن لفتح أجهزة USB: ثبّت قواعد udev لهاتفك (مثل حزمة android-udev-rules)، ثم افصله وأعد توصيله.</string>
     <string name="device_access_denied_windows">تم رفض الوصول إلى جهاز USB. على نظام Windows، تحتاج واجهة ADB في الهاتف إلى تعريف WinUSB: ثبّته باستخدام Zadig، ثم افصل الهاتف وأعد توصيله.</string>
     <string name="device_connection_failed">تعذّر الاتصال بالجهاز: %1$s</string>

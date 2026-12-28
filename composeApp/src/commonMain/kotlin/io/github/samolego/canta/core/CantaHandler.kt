@@ -3,6 +3,7 @@ package io.github.samolego.canta.core
 import androidx.compose.ui.graphics.ImageBitmap
 import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.packages.OperationResult
+import io.github.samolego.canta.util.DeviceContext
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -123,8 +124,13 @@ interface CantaHandler {
      * Icons for the apps from the last [loadApps], as (package name, icon)
      * pairs streamed in display order, so the list can show before they are
      * all rendered: in-process on Android, by the on-device helper over ADB.
+     * Fails if loading breaks off; without a failure, an app that got no icon
+     * has none.
+     *
+     * @param skip packages whose icons the caller already has (or knows are
+     *   missing); they are not rendered or decoded again.
      */
-    fun loadIcons(): Flow<Pair<String, ImageBitmap>>
+    fun loadIcons(skip: Set<String> = emptySet()): Flow<Pair<String, ImageBitmap>>
 
     /** Whether [packageName] is an updated system app that can be reset to its factory version. */
     suspend fun canResetToFactory(packageName: String): Boolean
@@ -138,6 +144,37 @@ interface CantaHandler {
 
     /** Reinstalls apps previously uninstalled for the user; one result per package. */
     fun reinstallApps(packageNames: List<String>): Flow<OperationResult>
+
+    /**
+     * The device's boot id (changes on every boot), or null when it can't be
+     * read. Used to tell whether a reboot happened since an uninstall.
+     */
+    suspend fun bootId(): String? = null
+
+    /**
+     * The device's build fingerprint, or null when it can't be read. Only compared
+     * locally to tell an OS update from anything else; never sent.
+     */
+    suspend fun buildFingerprint(): String? = null
+
+    /**
+     * Identifies the connected device (a hash, never sent) so pending uninstalls are only
+     * resolved against the device they happened on; null when it can't be read. A handler that
+     * always talks to the same device returns a constant.
+     */
+    suspend fun deviceKey(): String? = null
+
+    /**
+     * Whether [packageName] was (re)installed for the current user after the
+     * current boot started, or null when the platform can't tell.
+     */
+    suspend fun installedSinceBoot(packageName: String): Boolean? = null
+
+    /**
+     * Coarse description of the connected device (brand, ROM family and
+     * version, Android API level), or null when it can't be read.
+     */
+    suspend fun deviceContext(): DeviceContext? = null
 
     /** Whether the given package is on the device (installed or uninstalled for the user). */
     suspend fun packageExists(packageName: String): Boolean

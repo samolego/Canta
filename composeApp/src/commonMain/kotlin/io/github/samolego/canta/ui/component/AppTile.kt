@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,14 +27,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import io.github.samolego.canta.CANTA_PACKAGE_NAME
 import io.github.samolego.canta.data.app.AppInfo
+import io.github.samolego.canta.ui.badge.BadgeRow
+import io.github.samolego.canta.ui.badge.badgesFor
+import io.github.samolego.canta.util.Verdict
+import io.github.samolego.canta.util.displayVerdict
+import io.github.samolego.canta.util.CommunityScore
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppTile(
     modifier: Modifier = Modifier,
     appInfo: AppInfo,
+    score: CommunityScore? = null,
     isSelected: Boolean,
     enabled: Boolean = true,
     onCheckChanged: (Boolean) -> Unit,
@@ -79,20 +83,7 @@ fun AppTile(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) { Text(appInfo.packageName, modifier = Modifier.weight(9f)) }
 
-                    FlowRow {
-                        if (appInfo.badgeInfo != null) {
-                            AppBadge(type = appInfo.badgeInfo!!)
-                        }
-                        if (appInfo.isSystemApp) {
-                            SystemBadge()
-                        }
-                        if (appInfo.isDisabled) {
-                            DisabledBadge()
-                        }
-                        if (appInfo.packageName == CANTA_PACKAGE_NAME) {
-                            CantaBadge()
-                        }
-                    }
+                    BadgeRow(badgesFor(appInfo, displayVerdict(score?.verdict ?: Verdict.UNKNOWN, appInfo.removalLevel)))
                 }
             },
             leadingContent = { AppIconImage(appInfo) },
@@ -117,12 +108,14 @@ fun AppTile(
 fun SelectedAppTile(
     modifier: Modifier = Modifier,
     appInfo: AppInfo,
+    score: CommunityScore? = null,
     onCheckChanged: (Boolean) -> Unit,
     onShowDialog: () -> Unit,
 ) {
     AppTile(
         modifier = modifier,
         appInfo = appInfo,
+        score = score,
         isSelected = true,
         showBorder = false,
         onCheckChanged = onCheckChanged,

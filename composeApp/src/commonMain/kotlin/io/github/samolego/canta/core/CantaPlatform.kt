@@ -18,8 +18,8 @@ interface CantaPlatform {
     val messages: Flow<String>
         get() = emptyFlow()
 
-    /** Open a URL in the platform's default browser. */
-    fun openUrl(url: String)
+    /** Open a URL in the platform's default browser. Returns false if that is known to have failed. */
+    fun openUrl(url: String): Boolean
 
     /**
      * Request biometric/device-credential authentication before an action.
@@ -28,6 +28,7 @@ interface CantaPlatform {
      */
     fun requireBiometric(title: String, subtitle: String, onSuccess: () -> Unit)
 
-    fun copyToClipboard(text: String)
+    /** Returns false if copying is known to have failed. */
+    fun copyToClipboard(text: String): Boolean
     fun readClipboard(): String?
 }

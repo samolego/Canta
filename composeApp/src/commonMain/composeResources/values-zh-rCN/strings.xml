@@ -13,7 +13,6 @@
     <string name="filter">筛选</string>
     <string name="expand">展开</string>
     <string name="collapse">收起</string>
-    <string name="badge_disabled">已禁用</string>
     <string name="helper_notice">Canta 会在设备上的 /data/local/tmp 目录中放置一个小型辅助程序，用于读取和管理应用。该程序仅在 Canta 使用它时才会运行。</string>
     <string name="device_android_too_old">此设备运行的 Android 版本低于 9，Canta 不支持该版本。</string>
     <string name="helper_unavailable">无法在设备上设置Canta的助手。请检查它是否已连接并获得授权，然后重试。</string>
@@ -60,8 +59,6 @@
     <string name="no_warranty_content">本应用基于第三方来源提供应用卸载的相关建议。这些建议仅供参考，不保证安全性，及与您的特定设备兼容。卸载系统应用可能导致意外问题，包括但不限于功能缺失、系统不稳定、设备无限重启、数据丢失等。对于您因遵循上述第三方卸载建议而造成的任何设备损坏，本应用开发者概不负责。</string>
     <string name="disclaimer">免责声明 - 无保障</string>
     <string name="proceed_at_own_risk">点击“继续”，即表示您同意自行承担使用此应用程序的风险。</string>
-    <string name="never_show_again">不再提示此信息</string>
-    <string name="proceed">继续</string>
     <string name="confirm_uninstall_description">是否显示用于确认卸载的显示框。</string>
     <string name="select_all">全选</string>
     <string name="select_all_tip">再次点击 %1$d 以启用全选功能。</string>
@@ -134,7 +131,7 @@
     <string name="pick_device_description">通过 USB 连接您的 Android 设备，然后在浏览器提示中选取它。 在设备上启用 USB 调试并接受其屏幕上的授权提示。</string>
     <string name="webusb_not_supported_title">不支持 WebUSB</string>
     <string name="webusb_not_supported_description">此浏览器无法访问 USB 设备。在基于Chromium 的浏览器中打开 Canta (例如Chrome、Brave、Edge、Vivaldi) 以连接您的手机。</string>
-    <string name="device_access_denied">无法访问 USB 设备。 拔出它并将它重新插入，再次使用\"选择设备\"， 并确保没有其他程序(如adb)正在使用该设备。</string>
+    <string name="device_access_denied">无法访问 USB 设备。 拔出它并将它重新插入，再次使用"选择设备"， 并确保没有其他程序(如adb)正在使用该设备。</string>
     <string name="device_access_denied_linux">访问 USB 设备被拒绝。在 Linux 系统上，浏览器需要获得相应权限才能打开 USB 设备：请为您的手机安装 udev 规则（例如 android-udev-rules 软件包），然后将手机拔出并重新插入。</string>
     <string name="device_access_denied_windows">访问 USB 设备被拒绝。 在Windows上，手机的 ADB 接口需要一个WinUSB 驱动器：用Zadig安装它，然后拔出手机并将其重新插回去。</string>
     <string name="device_connection_failed">无法连接到设备: %1$s</string>
