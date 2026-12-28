@@ -11,6 +11,7 @@ import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.data.bloat.BloatRepository
 import io.github.samolego.canta.packages.OperationResult
 import io.github.samolego.canta.packages.PackageDetails
+import io.github.samolego.canta.util.DeviceContext
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import kotlinx.coroutines.flow.Flow
@@ -40,12 +41,19 @@ class FakeHandler(
     var devices = emptyList<CantaDevice>()
     var connectFailure: DeviceConnectionFailure? = null
     var boot: String? = null
+    /** Runs before [bootId] answers, so a test can hold it back. */
+    var onBootId: suspend () -> Unit = {}
+    var context: DeviceContext? = null
 
     override val isAuthorized get() = authorized
     override var lastConnectionFailure: DeviceConnectionFailure? = null
 
     override suspend fun loadApps() = apps
-    override suspend fun bootId() = boot
+    override suspend fun bootId(): String? {
+        onBootId()
+        return boot
+    }
+    override suspend fun deviceContext() = context
     override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
         iconLoads++
         iconSkips += skip
@@ -95,8 +103,8 @@ class FakePlatform : CantaPlatform {
         pendingBiometric = onSuccess
     }
 
-    override fun openUrl(url: String) = Unit
-    override fun copyToClipboard(text: String) = Unit
+    override fun openUrl(url: String) = true
+    override fun copyToClipboard(text: String) = true
     override fun readClipboard(): String? = null
 }
 

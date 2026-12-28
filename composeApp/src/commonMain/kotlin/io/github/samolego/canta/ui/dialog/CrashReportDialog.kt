@@ -27,7 +27,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Offers the crash report saved by the last run. Opening an issue or copying the
- * report deletes it once the dialog closes; so does dismissing.
+ * report deletes it once the dialog closes; so does dismissing. If opening or copying
+ * fails the dialog stays, so the report isn't lost.
  */
 @Composable
 fun CrashReportDialog(report: String, platform: CantaPlatform, onClose: () -> Unit) {
@@ -38,12 +39,10 @@ fun CrashReportDialog(report: String, platform: CantaPlatform, onClose: () -> Un
         buttons = {
             TextButton(onClick = onClose) { Text(stringResource(Res.string.crash_report_dismiss)) }
             TextButton(onClick = {
-                platform.copyToClipboard(report)
-                onClose()
+                if (platform.copyToClipboard(report)) onClose()
             }) { Text(stringResource(Res.string.crash_report_copy)) }
             TextButton(onClick = {
-                platform.openUrl(CrashReport.issueUrl(report))
-                onClose()
+                if (platform.openUrl(CrashReport.issueUrl(report))) onClose()
             }) { Text(stringResource(Res.string.crash_report_open_issue)) }
         },
     ) {

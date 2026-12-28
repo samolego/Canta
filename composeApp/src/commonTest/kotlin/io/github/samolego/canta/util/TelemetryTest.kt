@@ -15,7 +15,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -312,6 +315,37 @@ class TelemetryTest {
         t.flush()
 
         assertEquals(0, bodies.count { it.contains("\"payload\"") })
+    }
+
+    @Test
+    fun clearStopsASendThatIsWaitedFor() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val bodies = mutableListOf<String>()
+        val t = Telemetry(client(bodies = bodies) { started.complete(Unit); awaitCancellation() }, "android", testScope(), { true })
+        val delivered = async { t.sendAndWait(events(1)) }
+        started.await()
+
+        t.clear()
+
+        assertFalse(delivered.await())
+        assertEquals(0, bodies.size)
+    }
+
+    @Test
+    fun cancellingTheCallerStopsTheSendItWaitsFor() = runTest {
+        val started = CompletableDeferred<Unit>()
+        val stopped = CompletableDeferred<Unit>()
+        val t = Telemetry(
+            client { started.complete(Unit); try { awaitCancellation() } finally { stopped.complete(Unit) } },
+            "android", testScope(), { true },
+        )
+        val caller = launch { t.sendAndWait(events(1)) }
+        started.await()
+
+        caller.cancelAndJoin()
+
+        stopped.await()
+        assertTrue(caller.isCancelled)
     }
 
     @Test

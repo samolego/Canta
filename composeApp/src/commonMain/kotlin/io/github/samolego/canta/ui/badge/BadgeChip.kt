@@ -63,5 +63,5 @@ fun BadgeRow(badges: List<Badge>) {
     }
 }
 
-/** Black text on light colors (yellows, greens), white on dark ones (reds, magentas, grays). */
-private fun Color.getContrastColor(): Color = if (luminance() > 0.4f) Color.Black else Color.White
+/** Black text on light and medium colors, where white gets below about 3.5:1; white on dark ones (reds, dark grays). */
+private fun Color.getContrastColor(): Color = if (luminance() > 0.25f) Color.Black else Color.White

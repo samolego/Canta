@@ -142,7 +142,11 @@ class PackageTelemetry(
     private val settings: CantaSettings,
     private val clock: Clock = Clock.System,
 ) {
-    /** Guards the stored pending uninstalls. Never held while sending: uninstalling waits for it. */
+    /**
+     * Guards the stored pending uninstalls, and queueing events along with them: consent is checked
+     * while holding it, so [clearPending] can't miss anything recorded before analytics was turned
+     * off. Never held while sending: uninstalling waits for it.
+     */
     private val pendingLock = Mutex()
 
     /** Held for a whole check, sending included, so two checks don't report the same uninstalls. */
@@ -163,8 +167,10 @@ class PackageTelemetry(
 
     /** Forgets everything queued and pending (analytics turned off). */
     suspend fun clearPending() {
-        telemetry.clear()
-        pendingLock.withLock { settings.setPendingReboot(emptyList()) }
+        pendingLock.withLock {
+            telemetry.clear()
+            settings.setPendingReboot(emptyList())
+        }
     }
 
     /** Records that [apps] were uninstalled as part of one user action on [batchSize] apps. */
@@ -179,8 +185,10 @@ class PackageTelemetry(
         val device = handler.deviceContext() ?: DeviceContext.UNKNOWN
         val fingerprint = handler.buildFingerprint().orEmpty()
         val deviceKey = handler.deviceKey().orEmpty()
-        telemetry.queue(TelemetryEvent.allOf(systemApps, TelemetryEventType.UNINSTALLED, week, bucket, device))
         pendingLock.withLock {
+            // Again: it may have been turned off while the device was read above.
+            if (!settings.analyticsEnabledFlow.first()) return
+            telemetry.queue(TelemetryEvent.allOf(systemApps, TelemetryEventType.UNINSTALLED, week, bucket, device))
             val replaced = systemApps.map { it.packageName }.toSet()
             val keep = settings.pendingRebootFlow.first().filter { e -> replaced.none { e.isFor(it, deviceKey) } }
             val added = systemApps.map {
@@ -196,8 +204,8 @@ class PackageTelemetry(
 
     /** Records that [apps] were reinstalled; only those with a pending uninstall (known cohort) are reported. */
     suspend fun recordReinstalls(apps: List<AppInfo>) {
-        if (!settings.analyticsEnabledFlow.first()) return
         pendingLock.withLock {
+            if (!settings.analyticsEnabledFlow.first()) return
             val pending = settings.pendingRebootFlow.first()
             if (pending.isEmpty()) return
             val deviceKey = handler.deviceKey().orEmpty()

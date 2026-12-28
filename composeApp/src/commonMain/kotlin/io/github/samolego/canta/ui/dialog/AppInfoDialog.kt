@@ -66,8 +66,8 @@ import io.github.samolego.canta.util.formatFileSize
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** Tallest the (scrolling) bloat description may get. */
-private val DESCRIPTION_MAX_HEIGHT = 480.dp
+/** Tallest the scrolling part (community table and bloat description) may get. */
+private val BODY_MAX_HEIGHT = 480.dp
 
 @Composable
 fun AppInfoDialog(
@@ -143,11 +143,17 @@ fun AppInfoDialog(
             }
         }
         Spacer(modifier = Modifier.size(16.dp))
-        if (score != null && score.hasInfo) {
-            CommunityInfo(score.displayed(appInfo.removalLevel))
-            Spacer(modifier = Modifier.size(16.dp))
-        }
-        Column(modifier = Modifier.heightIn(max = DESCRIPTION_MAX_HEIGHT).verticalScroll(rememberScrollState())) {
+        // The weight makes this part shrink on short windows, so the button below always stays visible.
+        Column(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .heightIn(max = BODY_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (score != null && score.hasInfo) {
+                CommunityInfo(score.displayed(appInfo.removalLevel))
+                Spacer(modifier = Modifier.size(16.dp))
+            }
             SelectionContainer {
                 UrlText(
                     text = appInfo.description ?: stringResource(Res.string.no_description_available),

@@ -25,11 +25,11 @@ import io.github.samolego.canta.util.DeviceContext
 import io.github.samolego.canta.util.fakeScores
 import io.github.samolego.canta.util.PackageTelemetry
 import io.github.samolego.canta.util.currentTimeMillis
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 
@@ -81,8 +81,7 @@ class AppListViewModel(
 
     fun setPreviewScores(enabled: Boolean) {
         _previewScores.value = enabled && BuildFlags.IS_DEBUG && BuildFlags.PREVIEW_KEY.isNotEmpty()
-        val telemetry = telemetry ?: return
-        viewModelScope.launch { if (analyticsOn) fetchRealScores(telemetry) }
+        if (analyticsOn) reloadScores()
     }
 
     private var analyticsOn = false
@@ -90,10 +89,17 @@ class AppListViewModel(
     /** The device the [realScores] were fetched for; they are fetched again once a different one is known. */
     private var scoresFor: DeviceContext? = null
 
-    private suspend fun fetchRealScores(telemetry: PackageTelemetry) {
-        scoresFor = telemetry.deviceContext()
-        realScores = telemetry.fetchScores(preview = _previewScores.value).orEmpty()
-        applyScores()
+    private var scoresJob: Job? = null
+
+    /** Cancels a fetch that is still running, so a late answer (for another device) can't replace a newer one. */
+    private fun reloadScores() {
+        val telemetry = telemetry ?: return
+        scoresJob?.cancel()
+        scoresJob = viewModelScope.launch {
+            scoresFor = telemetry.deviceContext()
+            realScores = telemetry.fetchScores(preview = _previewScores.value).orEmpty()
+            applyScores()
+        }
     }
 
     /** A device may only become known after the start (ADB targets connect later): then per-ROM scores are due. */
@@ -101,7 +107,7 @@ class AppListViewModel(
         val telemetry = telemetry ?: return
         viewModelScope.launch {
             val device = telemetry.deviceContext()
-            if (analyticsOn && device != null && device != scoresFor) fetchRealScores(telemetry)
+            if (analyticsOn && device != null && device != scoresFor) reloadScores()
         }
     }
 
@@ -116,9 +122,10 @@ class AppListViewModel(
         telemetry?.let { telemetry ->
             // Fetched when analytics is on at start (or gets turned on), cleared when it is turned off.
             viewModelScope.launch {
-                telemetry.analyticsEnabled.collectLatest { enabled ->
+                telemetry.analyticsEnabled.collect { enabled ->
                     analyticsOn = enabled
-                    if (enabled) fetchRealScores(telemetry) else {
+                    if (enabled) reloadScores() else {
+                        scoresJob?.cancel()
                         realScores = emptyMap()
                         scoresFor = null
                         applyScores()
@@ -249,18 +256,26 @@ class AppListViewModel(
         val start = currentTimeMillis()
         val chunk = mutableMapOf<String, ImageBitmap>()
         var lastApplied = start
-        cantaHandler.loadIcons(skip).collect { (packageName, icon) ->
-            iconCache[packageName] = icon
-            chunk[packageName] = icon
-            if (chunk.size >= ICON_APPLY_BATCH || currentTimeMillis() - lastApplied >= ICON_APPLY_INTERVAL_MS) {
-                applyIcons(chunk)
-                chunk.clear()
-                lastApplied = currentTimeMillis()
+        val finished = try {
+            cantaHandler.loadIcons(skip).collect { (packageName, icon) ->
+                iconCache[packageName] = icon
+                chunk[packageName] = icon
+                if (chunk.size >= ICON_APPLY_BATCH || currentTimeMillis() - lastApplied >= ICON_APPLY_INTERVAL_MS) {
+                    applyIcons(chunk)
+                    chunk.clear()
+                    lastApplied = currentTimeMillis()
+                }
             }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LogUtils.w(TAG, "Loading icons stopped early: $e")
+            false
         }
         applyIcons(chunk)
-        // Only once the load finished: a cancelled one may not have reached them yet.
-        noIcon += missing - iconCache.keys
+        // Only once the load finished: a cancelled or failed one may not have reached them yet.
+        if (finished) noIcon += missing - iconCache.keys
         LogUtils.i(TAG, "Loaded ${iconCache.size} icons (${noIcon.size} without) in ${currentTimeMillis() - start}ms")
     }
 

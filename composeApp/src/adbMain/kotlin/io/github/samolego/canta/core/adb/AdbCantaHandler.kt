@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -88,7 +89,8 @@ abstract class AdbCantaHandler(private val transport: AdbTransport) : CantaHandl
     }
 
     override fun loadIcons(skip: Set<String>): Flow<Pair<String, ImageBitmap>> {
-        if (!isConnected) return emptyFlow()
+        // Not just empty: that would mean the apps have no icons.
+        if (!isConnected) return flow { throw IconStreamException(IllegalStateException("Not connected")) }
         // The helper still sends every icon; skipping here saves decoding them again.
         return helper.icons(ICON_SIZE_PX)
             .filter { it.packageName !in skip }

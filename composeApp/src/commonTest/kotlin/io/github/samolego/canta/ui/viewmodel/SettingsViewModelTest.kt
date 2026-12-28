@@ -6,6 +6,7 @@ import io.github.samolego.canta.testing.MemoryStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -34,6 +35,28 @@ class SettingsViewModelTest {
         val reopened = SettingsViewModel(CantaSettings(storage))
         assertEquals(CURRENT_ONBOARDING_VERSION, reopened.onboardingVersion.first { it != null })
         assertEquals(true, settings.analyticsEnabledFlow.first())
+    }
+
+    @Test
+    fun onboardingChoiceAndVersionAreSavedTogether() = runTest {
+        val storage = MemoryStorage()
+
+        SettingsViewModel(CantaSettings(storage)).completeOnboarding(contribute = true)
+
+        assertEquals(1, storage.writes)
+    }
+
+    @Test
+    fun aSettingOnlyEmitsWhenItChanges() = runTest {
+        val settings = CantaSettings(MemoryStorage())
+        val emitted = mutableListOf<Boolean>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { settings.analyticsEnabledFlow.collect { emitted += it } }
+
+        settings.setHideSuccessDialog(true)
+        settings.setAnalyticsEnabled(true)
+        settings.setHideSuccessDialog(false)
+
+        assertEquals(listOf(false, true), emitted)
     }
 
     @Test

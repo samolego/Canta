@@ -124,6 +124,8 @@ interface CantaHandler {
      * Icons for the apps from the last [loadApps], as (package name, icon)
      * pairs streamed in display order, so the list can show before they are
      * all rendered: in-process on Android, by the on-device helper over ADB.
+     * Fails if loading breaks off; without a failure, an app that got no icon
+     * has none.
      *
      * @param skip packages whose icons the caller already has (or knows are
      *   missing); they are not rendered or decoded again.

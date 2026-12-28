@@ -19,6 +19,7 @@
 --                              U' = 80 and s = 60 / 80; without voids it would be 60 / 200, a false bootloop
 --   com.fx.voidloop bootloop    voids don't hide a real bootloop: U' = 120, s = 8 / 120
 --   com.fx.few     (hidden)    fewer than 30 reports
+--   com.fx.zero    unclear     nobody on its ROM ever reported back, so the baseline is 0: never 'safe'
 -- Per ROM: com.fx.rom is 'bootloop' on HyperOS 1 and 'safe' on HyperOS 2.
 --
 -- Compaction: private.compact_counts() runs after the first result set. The fixture weeks are
@@ -72,6 +73,11 @@ begin
 
     insert into private.pkg_counts (pkg, cohort_week, batch_bucket, brand, rom, rom_version, sdk, u, s) values
         ('com.fx.burst', first_week, '1', 'xiaomi', 'hyperos', 1, 34, 300, 160);
+
+    -- The only package on its ROM, so that ROM's survival baseline is 0.
+    insert into private.pkg_counts (pkg, cohort_week, batch_bucket, brand, rom, rom_version, sdk, u, s, r)
+    select 'com.fx.zero', first_week + 7 * wk, '1', 'vivo', 'funtouch', 14, 34, 75, 0, 0
+    from generate_series(0, 3) wk;
 
     -- Expiry cases, on their own ROM so the HyperOS baselines stay as above. Old data
     -- (60-63 weeks old) plus newer mature weeks (8-11 weeks old).

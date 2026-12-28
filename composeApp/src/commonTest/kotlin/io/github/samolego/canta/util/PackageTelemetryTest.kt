@@ -12,6 +12,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.content.TextContent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -307,6 +308,40 @@ class PackageTelemetryTest {
         assertEquals(gone, f.settings.pendingRebootFlow.first())
     }
 
+    @Test
+    fun turningAnalyticsOffDuringAnUninstallRecordsNothing() = runTest {
+        val f = Fixture()
+        f.settings.setAnalyticsEnabled(true)
+        val (reading, proceed) = f.holdBootId()
+        val recording = launch { f.packages.recordUninstalls(listOf(system("com.a")), batchSize = 1) }
+        reading.await()
+
+        f.settings.setAnalyticsEnabled(false)
+        f.packages.clearPending()
+        proceed.complete(Unit)
+        recording.join()
+
+        f.assertNothingLeft()
+    }
+
+    @Test
+    fun turningAnalyticsOffDuringAReinstallRecordsNothing() = runTest {
+        val f = Fixture()
+        f.settings.setAnalyticsEnabled(true)
+        f.pending("com.a")
+        val (reading, proceed) = f.holdBootId()
+        val recording = launch { f.packages.recordReinstalls(listOf(system("com.a"))) }
+        reading.await()
+
+        f.settings.setAnalyticsEnabled(false)
+        val clearing = launch(start = CoroutineStart.UNDISPATCHED) { f.packages.clearPending() }
+        proceed.complete(Unit)
+        recording.join()
+        clearing.join()
+
+        f.assertNothingLeft()
+    }
+
     private fun system(pkg: String, installed: Boolean = true) =
         AppInfo(PackageDetails(packageName = pkg, installed = installed, isSystem = true))
 
@@ -328,6 +363,22 @@ class PackageTelemetryTest {
         val packages = PackageTelemetry(handler, telemetry, settings, object : Clock {
             override fun now() = this@PackageTelemetryTest.now
         })
+
+        /** Makes the next read of the boot id wait: completes the first when it starts, continues on the second. */
+        fun holdBootId(): Pair<CompletableDeferred<Unit>, CompletableDeferred<Unit>> {
+            val reading = CompletableDeferred<Unit>()
+            val proceed = CompletableDeferred<Unit>()
+            handler.onBootId = { reading.complete(Unit); proceed.await() }
+            return reading to proceed
+        }
+
+        /** Also when analytics is turned on again: nothing from before may be sent then. */
+        suspend fun assertNothingLeft() {
+            assertEquals(gone, settings.pendingRebootFlow.first())
+            settings.setAnalyticsEnabled(true)
+            telemetry.flush()
+            assertEquals(emptyList(), sentEvents())
+        }
 
         fun sentEvents() = payloads.flatMap { Json.parseToJsonElement(it).jsonObject["events"]!!.jsonArray }
             .map { it.jsonObject["e"]!!.jsonPrimitive.content }

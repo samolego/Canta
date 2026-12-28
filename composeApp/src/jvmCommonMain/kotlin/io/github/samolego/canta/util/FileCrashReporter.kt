@@ -14,7 +14,8 @@ class FileCrashReportStore(private val file: File) : CrashReportStore {
 
     /**
      * Installs an uncaught-exception handler that writes a [CrashReport] to the file
-     * and then hands over to the previous handler.
+     * and then hands over to the previous handler, or prints the stack trace like the JVM
+     * does when there is none (desktop).
      */
     @OptIn(ExperimentalTime::class)
     fun installHandler(appVersion: String, platform: String, osVersion: String) {
@@ -31,7 +32,12 @@ class FileCrashReportStore(private val file: File) : CrashReportStore {
                 file.absoluteFile.parentFile?.mkdirs()
                 file.writeText(report)
             }
-            previous?.uncaughtException(thread, throwable)
+            if (previous != null) {
+                previous.uncaughtException(thread, throwable)
+            } else {
+                System.err.print("Exception in thread \"${thread.name}\" ")
+                throwable.printStackTrace()
+            }
         }
     }
 }

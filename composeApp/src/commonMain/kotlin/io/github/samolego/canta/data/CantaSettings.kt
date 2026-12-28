@@ -6,6 +6,7 @@ import io.github.samolego.canta.data.proto.AppSettingsProto
 import io.github.samolego.canta.data.proto.PendingUninstallProto
 import io.github.samolego.canta.data.proto.ProtoBlobStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /** Settings used when nothing has been stored yet. */
@@ -24,7 +25,8 @@ class CantaSettings(storage: AppBlobStorage) {
     private val store =
         ProtoBlobStore(storage, AppSettingsProto.serializer(), DEFAULT_SETTINGS, "CantaSettings")
 
-    private fun <T> field(read: (AppSettingsProto) -> T): Flow<T> = store.state.map(read)
+    /** Emits only when this value changes, not whenever any setting is saved. */
+    private fun <T> field(read: (AppSettingsProto) -> T): Flow<T> = store.state.map(read).distinctUntilChanged()
 
     private suspend fun update(transform: (AppSettingsProto) -> AppSettingsProto) {
         store.update(transform)
@@ -51,6 +53,10 @@ class CantaSettings(storage: AppBlobStorage) {
     suspend fun setHideSuccessDialog(hide: Boolean) = update { it.copy(hideSuccessDialog = hide) }
     suspend fun setAuthEnabled(enabled: Boolean) = update { it.copy(authEnabled = enabled) }
     suspend fun setAnalyticsEnabled(enabled: Boolean) = update { it.copy(analyticsEnabled = enabled) }
-    suspend fun setOnboardingVersion(version: Int) = update { it.copy(onboardingVersion = version) }
+
+    /** Saved together, so the onboarding can't count as done without the choice made in it. */
+    suspend fun setOnboardingResult(version: Int, analyticsEnabled: Boolean) =
+        update { it.copy(onboardingVersion = version, analyticsEnabled = analyticsEnabled) }
+
     suspend fun setPendingReboot(pending: List<PendingUninstallProto>) = update { it.copy(pendingReboot = pending) }
 }

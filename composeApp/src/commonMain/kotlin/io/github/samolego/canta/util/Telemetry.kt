@@ -15,9 +15,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
@@ -326,10 +329,21 @@ class Telemetry(
         while (pending.tryReceive().isSuccess) Unit
     }
 
-    /** Sends [events] and waits; returns false if something was not delivered (or analytics is off). */
+    /**
+     * Sends [events] and waits; returns false if something was not delivered (analytics is off, or
+     * [clear] stopped it). Cancelling the caller stops the send too.
+     */
     suspend fun sendAndWait(events: List<TelemetryEvent>): Boolean {
         if (events.isEmpty()) return true
-        return send(events)
+        val sending = sendScope.async { send(events) }
+        return try {
+            sending.await()
+        } catch (e: CancellationException) {
+            sending.cancel()
+            // Still active: not the caller was cancelled but the send, by clear().
+            currentCoroutineContext().ensureActive()
+            false
+        }
     }
 
     private suspend fun sendPending() {

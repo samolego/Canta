@@ -1,5 +1,6 @@
 package io.github.samolego.canta.core
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -39,11 +40,18 @@ class AndroidCantaPlatform(
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
-    override fun openUrl(url: String) {
+    override fun openUrl(url: String): Boolean {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        context.startActivity(intent)
+        return try {
+            context.startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            // The exception's message holds the URL, whose query can hold a crash report.
+            LogUtils.e(TAG, "No app to open '${url.substringBefore('?')}'")
+            false
+        }
     }
 
     override fun requireBiometric(title: String, subtitle: String, onSuccess: () -> Unit) {
@@ -87,9 +95,10 @@ class AndroidCantaPlatform(
         biometricPrompt.authenticate(promptInfo)
     }
 
-    override fun copyToClipboard(text: String) {
-        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    override fun copyToClipboard(text: String): Boolean {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
         clipboard.setPrimaryClip(ClipData.newPlainText("Canta", text))
+        return true
     }
 
     override fun readClipboard(): String? {

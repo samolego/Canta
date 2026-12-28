@@ -12,17 +12,23 @@ import io.github.samolego.canta.testing.MemoryStorage
 import io.github.samolego.canta.testing.installedApps
 import io.github.samolego.canta.testing.offlineBloatRepository
 import io.github.samolego.canta.ui.AppsType
+import io.github.samolego.canta.util.DeviceContext
 import io.github.samolego.canta.util.PackageTelemetry
 import io.github.samolego.canta.util.Telemetry
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.content.TextContent
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
@@ -30,6 +36,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -94,6 +101,64 @@ class AppListViewModelTest {
     }
 
     @Test
+    fun lateScoresOfAnotherDeviceAreDropped() = runVmTest {
+        val server = ScoreServer(heldRom = "miui")
+        handler.context = DeviceContext("xiaomi", "miui", 14, 33)
+        val viewModel = AppListViewModel(handler, offlineBloatRepository(), server.telemetry(handler, analytics = true))
+        server.held.await()
+
+        handler.context = DeviceContext("oppo", "coloros", 14, 34)
+        viewModel.loadApps().join()
+        viewModel.scores.first { it["com.a"]?.deviceRom == "coloros" }
+        server.release()
+
+        assertEquals("coloros", viewModel.scores.value["com.a"]?.deviceRom)
+    }
+
+    @Test
+    fun scoresArrivingAfterAnalyticsWasTurnedOffAreDropped() = runVmTest {
+        val server = ScoreServer(heldRom = "miui")
+        handler.context = null
+        val viewModel = AppListViewModel(handler, offlineBloatRepository(), server.telemetry(handler, analytics = true))
+        viewModel.scores.first { it.isNotEmpty() }
+        // Only known after the start, so these scores are fetched by a reload.
+        handler.context = DeviceContext("xiaomi", "miui", 14, 33)
+        viewModel.loadApps().join()
+        server.held.await()
+
+        server.settings.setAnalyticsEnabled(false)
+        viewModel.scores.first { it.isEmpty() }
+        server.release()
+
+        assertEquals(emptyMap(), viewModel.scores.value)
+    }
+
+    /** Has one score for com.a in every scope, but holds back the answers for [heldRom] until [release]. */
+    private class ScoreServer(heldRom: String) {
+        val held = CompletableDeferred<Unit>()
+        private val gate = CompletableDeferred<Unit>()
+        val settings = CantaSettings(MemoryStorage())
+        private val client = HttpClient(MockEngine { request ->
+            if ((request.body as TextContent).text.contains(heldRom)) {
+                held.complete(Unit)
+                gate.await()
+            }
+            respond("""[{"pkg":"com.a","uninstalls":100,"verdict":"safe"}]""")
+        })
+
+        suspend fun telemetry(handler: FakeHandler, analytics: Boolean): PackageTelemetry {
+            settings.setAnalyticsEnabled(analytics)
+            return PackageTelemetry(handler, Telemetry(client, "android", CoroutineScope(Job()), { analytics }), settings)
+        }
+
+        /** Real time, as the client answers on its own threads: enough for a late answer to be applied. */
+        suspend fun release() {
+            gate.complete(Unit)
+            withContext(Dispatchers.Default) { delay(300) }
+        }
+    }
+
+    @Test
     fun badgesFromTheBloatListEndUpOnTheirApps() = runVmTest {
         val bloatList = """{"com.a": {"description": "Ads", "removal": "Recommended"}}"""
         val viewModel = AppListViewModel(handler, offlineBloatRepository(bloatList))
@@ -129,6 +194,19 @@ class AppListViewModelTest {
 
         assertEquals(1, handler.iconLoads, "com.c has no icon; that alone must not render all icons again")
         assertEquals(mapOf("com.a" to true, "com.b" to true, "com.c" to false), viewModel.hasIcon())
+    }
+
+    @Test
+    fun iconsMissingFromABrokenOffLoadAreLoadedAgain() = runVmTest {
+        handler.icons = flow { emit("com.a" to icon); error("connection lost") }
+        val viewModel = viewModel()
+        viewModel.loadApps().join()
+        assertEquals(mapOf("com.a" to true, "com.b" to false, "com.c" to false), viewModel.hasIcon())
+
+        handler.icons = flowOf("com.a" to icon, "com.b" to icon, "com.c" to icon)
+        viewModel.loadApps().join()
+
+        assertEquals(mapOf("com.a" to true, "com.b" to true, "com.c" to true), viewModel.hasIcon())
     }
 
     @Test

@@ -44,8 +44,7 @@ class SettingsViewModel(
 
     /** Records the onboarding choice; [contribute] is the analytics opt-in. */
     fun completeOnboarding(contribute: Boolean) = save {
-        setAnalyticsEnabled(contribute)
-        setOnboardingVersion(CURRENT_ONBOARDING_VERSION)
+        setOnboardingResult(CURRENT_ONBOARDING_VERSION, analyticsEnabled = contribute)
     }
 
     fun setAnalyticsEnabled(enabled: Boolean) = save {
