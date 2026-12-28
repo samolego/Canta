@@ -1,17 +1,28 @@
 package io.github.samolego.canta.ui.viewmodel
 
 import androidx.compose.ui.graphics.ImageBitmap
+import io.github.samolego.canta.data.CantaSettings
+import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.data.app.RemovalLevel
 import io.github.samolego.canta.generated.resources.Res
 import io.github.samolego.canta.generated.resources.canta_description
+import io.github.samolego.canta.packages.PackageDetails
 import io.github.samolego.canta.testing.FakeHandler
+import io.github.samolego.canta.testing.MemoryStorage
 import io.github.samolego.canta.testing.installedApps
 import io.github.samolego.canta.testing.offlineBloatRepository
 import io.github.samolego.canta.ui.AppsType
+import io.github.samolego.canta.util.PackageTelemetry
+import io.github.samolego.canta.util.Telemetry
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.TestScope
@@ -54,13 +65,32 @@ class AppListViewModelTest {
         viewModel.loadApps().join()
         viewModel.selectedApps.addAll(listOf("com.a", "com.b"))
 
-        assertEquals(1, viewModel.applyToSelected(AppsType.INSTALLED))
+        val result = viewModel.applyToSelected(AppsType.INSTALLED)
+        assertEquals(1, result.succeeded)
+        assertEquals(listOf("com.b"), result.unconfirmedPackages)
 
         assertEquals(setOf("com.b"), viewModel.selectedApps.toSet(), "failed apps stay selected")
         assertEquals(
             mapOf("com.a" to true, "com.b" to false, "com.c" to false),
             viewModel.apps.associate { it.packageName to it.isUninstalled },
         )
+    }
+
+    @Test
+    fun onlyConfirmedUninstallsAreRecordedForAnalytics() = runVmTest {
+        handler.apps = listOf("com.a", "com.b").map { AppInfo(PackageDetails(packageName = it, installed = true, isSystem = true)) }
+        handler.boot = "boot1"
+        handler.failing += "com.b"
+        val settings = CantaSettings(MemoryStorage()).apply { setAnalyticsEnabled(true) }
+        val noNetwork = HttpClient(MockEngine { error("tests must not use the network") })
+        val telemetry = Telemetry(noNetwork, "android", CoroutineScope(Job()), { false })
+        val viewModel = AppListViewModel(handler, offlineBloatRepository(), PackageTelemetry(handler, telemetry, settings))
+        viewModel.loadApps().join()
+        viewModel.selectedApps.addAll(listOf("com.a", "com.b"))
+
+        viewModel.applyToSelected(AppsType.INSTALLED)
+
+        assertEquals(listOf("com.a"), settings.pendingRebootFlow.first().map { it.pkg })
     }
 
     @Test

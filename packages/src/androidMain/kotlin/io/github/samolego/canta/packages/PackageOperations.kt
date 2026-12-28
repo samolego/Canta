@@ -63,9 +63,22 @@ class PackageOperations(
             val reset = awaitStatus(packageName) { sender -> invokeUninstall(installer, packageName, flags, sender) }
             if (!reset.success) Log.w(TAG, "Reset of '$packageName' failed (${reset.message}); uninstalling anyway")
         }
-        val result = awaitStatus(packageName) { sender -> invokeUninstall(installer, packageName, flags, sender) }
-        // No status, but gone (or no longer installed for the user) counts as done.
-        if (result.status == STATUS_NO_RESULT && !isInstalled(packageName)) result.copy(success = true) else result
+        val callback = awaitInstallerStatus(packageName) { sender -> invokeUninstall(installer, packageName, flags, sender) }
+        if (callback != null && !callback.success) return@reportingFailure callback
+
+        val packageInfo = packageManager.getInfoForPackage(packageName)
+        val installedForUser = packageInfo?.applicationInfo?.isInstalledForUser
+        val result = callback ?: noResult(packageName)
+        if (packageInfo == null || installedForUser == false) return@reportingFailure result.copy(success = true)
+        if (callback == null) return@reportingFailure result
+
+        val message = if (installedForUser == true) {
+            "Installer reported success but the package is still installed for the user"
+        } else {
+            "Installer reported success but application info is missing, so uninstall could not be verified"
+        }
+        Log.w(TAG, "'$packageName': $message")
+        result.copy(success = false, status = PackageInstaller.STATUS_FAILURE, message = message)
     }
 
     /** Reinstalls [packageName] for the user, from the copy still on the device. */
@@ -102,17 +115,22 @@ class PackageOperations(
             .invoke(installer, packageName, flags, sender)
     }
 
-    /** Runs [operation] with a status receiver and waits for the status it reports. */
     private fun awaitStatus(packageName: String, operation: (IntentSender) -> Unit): OperationResult = reportingFailure(packageName) {
+        awaitInstallerStatus(packageName, operation) ?: noResult(packageName)
+    }
+
+    private fun awaitInstallerStatus(packageName: String, operation: (IntentSender) -> Unit): OperationResult? {
         val receiver = LocalIntentSender()
         operation(receiver.intentSender)
-        val intent = receiver.await(RESULT_TIMEOUT_MS)
-            ?: return OperationResult(packageName, success = false, status = STATUS_NO_RESULT, message = "No result")
+        val intent = receiver.await(RESULT_TIMEOUT_MS) ?: return null
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
         if (status != PackageInstaller.STATUS_SUCCESS) Log.w(TAG, "'$packageName': status $status ($message)")
-        OperationResult(packageName, success = status == PackageInstaller.STATUS_SUCCESS, status = status, message = message)
+        return OperationResult(packageName, success = status == PackageInstaller.STATUS_SUCCESS, status = status, message = message)
     }
+
+    private fun noResult(packageName: String): OperationResult =
+        OperationResult(packageName, success = false, status = STATUS_NO_RESULT, message = "No result")
 
     /**
      * Runs [operation], turning anything it throws (missing hidden APIs, a

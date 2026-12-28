@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 
+data class AppOperationSummary(val succeeded: Int, val unconfirmedPackages: List<String>)
+
 /** The app list: loading apps and their bloat info, filtering, selection and (un)installing. */
 class AppListViewModel(
     private val cantaHandler: CantaHandler,
@@ -272,42 +274,42 @@ class AppListViewModel(
 
     /**
      * Uninstalls ([AppsType.INSTALLED]) or reinstalls ([AppsType.UNINSTALLED])
-     * every selected app, updating the list as each one succeeds. Returns how
-     * many succeeded.
+     * every selected app, updating the list as each one succeeds.
      */
-    suspend fun applyToSelected(type: AppsType, resetToFactory: Boolean = false): Int {
+    suspend fun applyToSelected(type: AppsType, resetToFactory: Boolean = false): AppOperationSummary {
         val packageNames = selectedApps.toList()
+        val unconfirmedPackages = packageNames.toMutableSet()
         val results = when (type) {
             AppsType.INSTALLED -> cantaHandler.uninstallApps(packageNames, resetToFactory)
             AppsType.UNINSTALLED -> cantaHandler.reinstallApps(packageNames)
         }
         val before = _apps.associateBy { it.packageName }
-        val succeededApps = mutableListOf<AppInfo>()
-        var succeeded = 0
+        val confirmedApps = mutableListOf<AppInfo>()
         results.collect { result ->
-            if (result.success) {
-                succeeded++
-                before[result.packageName]?.let(succeededApps::add)
-                toggleUninstalled(result.packageName)
-                selectedApps.remove(result.packageName)
-            } else {
+            if (!result.success) {
                 LogUtils.w(TAG, "${type.name.lowercase()} '${result.packageName}' failed: ${result.message} (${result.status})")
+            } else if (unconfirmedPackages.remove(result.packageName)) {
+                before[result.packageName]?.let(confirmedApps::add)
+                setUninstalled(result.packageName, uninstalled = type == AppsType.INSTALLED)
+                selectedApps.remove(result.packageName)
             }
         }
-        if (telemetry != null && succeededApps.isNotEmpty()) {
+        if (telemetry != null && confirmedApps.isNotEmpty()) {
             when (type) {
-                AppsType.INSTALLED -> telemetry.recordUninstalls(succeededApps, batchSize = packageNames.size)
-                AppsType.UNINSTALLED -> telemetry.recordReinstalls(succeededApps)
+                AppsType.INSTALLED -> telemetry.recordUninstalls(confirmedApps, batchSize = packageNames.size)
+                AppsType.UNINSTALLED -> telemetry.recordReinstalls(confirmedApps)
             }
         }
-        return succeeded
+        return AppOperationSummary(
+            succeeded = packageNames.size - unconfirmedPackages.size,
+            unconfirmedPackages = unconfirmedPackages.toList(),
+        )
     }
 
-    private fun toggleUninstalled(packageName: String) {
+    private fun setUninstalled(packageName: String, uninstalled: Boolean) {
         val index = _apps.indexOfFirst { it.packageName == packageName }
         if (index >= 0) {
-            val current = _apps[index]
-            _apps[index] = current.withUninstalled(!current.isUninstalled)
+            _apps[index] = _apps[index].withUninstalled(uninstalled)
         }
     }
 }
