@@ -41,7 +41,7 @@
     <string name="helper_unavailable">Canta-Helfer konnte nicht auf dem Gerät eingerichtet werden. Überprüfe, ob es verbunden und autorisiert ist, und versuche es dann erneut.</string>
     <string name="tab_installed">Installierte Apps</string>
     <string name="tab_uninstalled">Deinstallierte Apps</string>
-    <string name="cannot_uninstall_canta">Can\'ta ouch this!</string>
+    <string name="cannot_uninstall_canta">Can'ta ouch this!</string>
     <string name="device_unreachable">Das Gerät konnte nicht erreicht werden. Stelle sicher, dass es verbunden und autorisiert ist.</string>
     <string name="app_size">Größe: %1$s</string>
     <string name="uninstall">Deinstallieren</string>
@@ -201,7 +201,7 @@
     <string name="pick_device_description">Verbinde dein Android-Gerät über USB und wähle es im Browser-Dialog aus. Aktiviere das USB-Debugging auf dem Gerät und bestätige die Berechtigungsabfrage auf dem Bildschirm.</string>
     <string name="webusb_not_supported_title">WebUSB wird nicht unterstützt</string>
     <string name="webusb_not_supported_description">Dieser Browser kann nicht auf USB-Geräte zugreifen. Öffne Canta in einem Chromium-basierten Browser (z. B. Chrome, Brave, Edge, Vivaldi) auf einem Computer, um dein Smartphone zu verbinden.</string>
-    <string name="device_access_denied">Der Zugriff auf das USB-Gerät wurde verweigert. Trenne es ab und stecke es wieder an, erlaube den Zugriff erneut mit \"Gerät auswählen\" und stelle sicher, dass kein anderes Programm (z. B. adb) das Gerät verwendet.</string>
+    <string name="device_access_denied">Der Zugriff auf das USB-Gerät wurde verweigert. Trenne es ab und stecke es wieder an, erlaube den Zugriff erneut mit "Gerät auswählen" und stelle sicher, dass kein anderes Programm (z. B. adb) das Gerät verwendet.</string>
     <string name="device_access_denied_linux">Der Zugriff auf das USB-Gerät wurde verweigert. Unter Linux benötigen Browser die Berechtigung, um USB-Geräte zu öffnen: Installiere die udev-Regeln für dein Handy (z.B. das Paket android-udev-rules), ziehe das Gerät dann ab und stecke es wieder ein.</string>
     <string name="device_access_denied_windows">Der Zugriff auf das USB-Gerät wurde verweigert. Unter Windows benötigt die ADB-Schnittstelle des Telefons einen WinUSB-Treiber: Installiere ihn mit Zadig, ziehe das Telefon dann ab und stecke es wieder ein.</string>
     <string name="device_connection_failed">Verbindung zum Gerät konnte nicht hergestellt werden: %1$s</string>
