@@ -16,8 +16,7 @@
     <string name="badge_group_removal_title">Nivel de eliminación</string>
     <string name="badge_group_removal_description">De la lista de Universal Debloater Alliance.</string>
     <string name="badge_group_community_title">Comunidad</string>
-    <string name="badge_group_community_description">Proceden de informes anónimos de otros usuarios de Canta. Solo se muestran cuando está activada la opción de compartir datos de uso y cuando un número suficiente de personas ha enviado informes sobre un paquete.
-En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad: estas etiquetas solo aparecen en los paquetes que no tienen asignado dicho nivel, excepto \"Posible bucle de reinicio\" (Possible bootloop), que se muestra siempre.</string>
+    <string name="badge_group_community_description">Proceden de informes anónimos de otros usuarios de Canta. Solo se muestran cuando está activada la opción de compartir datos de uso y cuando un número suficiente de personas ha enviado informes sobre un paquete. En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad: estas etiquetas solo aparecen en los paquetes que no tienen asignado dicho nivel, excepto \"Possible bootloop\" (Posible bucle de reinicio), que se muestra siempre.</string>
     <string name="badge_group_other_title">Otros</string>
     <string name="badge_recommended_label">RECOMENDADO</string>
     <string name="badge_recommended_description">Paquetes innecesarios o directamente perjudiciales, y/o aplicaciones disponibles en Google Play.</string>
@@ -26,7 +25,7 @@ En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad:
     <string name="badge_expert_label">EXPERTO</string>
     <string name="badge_expert_description">Afecta a funciones habituales o importantes, pero a nada esencial para el funcionamiento básico del sistema operativo. Eliminar un paquete \"Experto\" no debería provocar un bootloop en el dispositivo (a menos que se indique en la descripción), pero no podemos garantizarlo al 100 %.</string>
     <string name="badge_unsafe_label">NO SEGURO</string>
-    <string name="badge_unsafe_description">Puede dañar partes vitales del sistema operativo. Eliminar un paquete \"No seguro\" conlleva un riesgo extremadamente alto de provocar un bucle de reinicio en tu dispositivo.</string>
+    <string name="badge_unsafe_description">Puede dañar partes vitales del sistema operativo. Eliminar un paquete \"No seguro\" conlleva un riesgo extremadamente alto de provocar un bootloop en tu dispositivo.</string>
     <string name="badge_bootloop_description">Los usuarios de Canta que eliminaron este paquete a menudo no notificaron que el dispositivo se hubiera reiniciado correctamente después. Su eliminación podría impedir que el teléfono vuelva a arrancar.</string>
     <string name="badge_breaks_description">Muchos usuarios de Canta volvieron a instalar este paquete después de eliminarlo, normalmente porque echaban en falta alguna de sus funciones. Se puede eliminar sin problema si no lo necesitas; por ejemplo, un navegador o YouTube si evitas las aplicaciones de Google.</string>
     <string name="badge_safe_description">La mayoría de los usuarios de Canta que eliminaron este paquete pudieron reiniciar el teléfono sin problemas y no volvieron a instalarlo.</string>
@@ -53,9 +52,9 @@ En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad:
     <string name="only_system">Solo sistema</string>
     <string name="no_apps_found">Sin aplicaciones</string>
     <string name="loading_apps">Cargando las aplicaciones</string>
-    <string name="badge_info">Información de etiquetas</string>
+    <string name="badge_info">Información de las etiquetas</string>
     <string name="got_it">Entendido</string>
-    <string name="loading_badges">Cargando etiquetas ...</string>
+    <string name="loading_badges">Cargando etiquetas...</string>
     <string name="logs">Registros</string>
     <string name="back">Atrás</string>
     <string name="copy_logs">Copiar registros</string>
@@ -69,12 +68,12 @@ En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad:
         <item quantity="other">%1$d aplicaciones seleccionadas</item>
     </plurals>
     <plurals name="success_uninstalled">
-        <item quantity="one">¡%1$d aplicación desinstalada!</item>
-        <item quantity="other">¡%1$d aplicaciones desinstaladas!</item>
+        <item quantity="one">¡%1$d aplicación desinstalada correctamente!</item>
+        <item quantity="other">¡%1$d aplicaciones desinstaladas correctamente!</item>
     </plurals>
     <plurals name="success_reinstalled">
-        <item quantity="one">¡%1$d aplicación reinstalada!</item>
-        <item quantity="other">¡%1$d aplicaciones reinstaladas!</item>
+        <item quantity="one">¡%1$d aplicación reinstalada correctamente!</item>
+        <item quantity="other">¡%1$d aplicaciones reinstaladas correctamente!</item>
     </plurals>
     <string name="close">Cerrar</string>
     <string name="canta_description">Canta es un desinstalador de código abierto que usa Shizuku para eliminar aplicaciones del sistema y de usuario. Te permite limpiar tu dispositivo como quieras y sin usar un PC.\n\nAgradecimiento especial a %1$s.\nCanta no sería lo mismo sin su trabajo.</string>
@@ -86,7 +85,7 @@ En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad:
     <string name="app_version">Versión de la aplicación: %1$s</string>
     <string name="no_warranty_content">Esta aplicación proporciona recomendaciones para desinstalar aplicaciones según información de terceros. Estas recomendaciones son solo con fines informativos y no garantizan la seguridad ni la compatibilidad con tu dispositivo. La eliminación de aplicaciones del sistema puede causar problemas inesperados, incluidos, entre otros: pérdida de funcionalidad, inestabilidad del sistema, reinicios continuos del dispositivo, pérdida de datos, etc. El desarrollador de esta aplicación no se hace responsable de cualquier daño causado a tu dispositivo como resultado de seguir las recomendaciones proporcionadas.</string>
     <string name="disclaimer">Exención de responsabilidad - Sin garantía</string>
-    <string name="proceed_at_own_risk">Al hacer clic en \"Continuar\", aceptas utilizar esta aplicación bajo tu propia responsabilidad.</string>
+    <string name="proceed_at_own_risk">Al hacer clic en \"Aceptar\", aceptas utilizar esta aplicación bajo tu propia responsabilidad.</string>
     <string name="accept">Aceptar</string>
     <string name="exit">Salir</string>
     <string name="onboarding_contribute_title">Ayuda a que la eliminación de aplicaciones preinstaladas sea más segura</string>
@@ -95,7 +94,7 @@ En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad:
     <string name="onboarding_never_sent">Tus aplicaciones de usuario instaladas, el modelo del dispositivo, los identificadores del dispositivo o de la instalación y cualquier información de cuenta.</string>
     <string name="onboarding_ip_note">Tu dirección IP solo se utiliza para evitar el spam, en forma de hash que se elimina en el plazo de una semana.</string>
     <string name="onboarding_change_later">Puedes cambiar esto en cualquier momento en los Ajustes.</string>
-    <string name="onboarding_opt_out_note">Si no los compartes, simplemente no recibirás las puntuaciones de seguridad de la comunidad. Las insignias UAD seguirán estando disponibles para todos.</string>
+    <string name="onboarding_opt_out_note">Si no los compartes, simplemente no recibirás las puntuaciones de seguridad de la comunidad. Las etiquetas UAD seguirán estando disponibles para todos.</string>
     <string name="onboarding_dont_share">No compartir</string>
     <string name="onboarding_welcome_title">Bienvenido a Canta</string>
     <string name="onboarding_welcome_subtitle">Antes de empezar, lee esto, por favor.</string>
@@ -103,7 +102,7 @@ En la lista de aplicaciones, el nivel de riesgo de eliminación tiene prioridad:
     <string name="onboarding_shared_title">Lo que se comparte</string>
     <string name="onboarding_shared">Qué paquetes del sistema desinstalas, si tu teléfono se reinició correctamente después y si los volviste a instalar. También la marca de tu teléfono y la versión del sistema operativo, por ejemplo: \"Xiaomi, HyperOS 1, Android 14\".</string>
     <string name="onboarding_ip_title">Protección contra el spam</string>
-    <string name="onboarding_badges_title">Tus insignias</string>
+    <string name="onboarding_badges_title">Tus etiquetas</string>
     <string name="onboarding_change_title">Tu elección</string>
     <string name="community_no_data">Sin datos</string>
     <string name="community_row_device">Tu dispositivo</string>
