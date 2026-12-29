@@ -2,11 +2,11 @@
 <resources>
     <string name="cancel">Cancelar</string>
     <string name="ok">Ok</string>
-    <string name="are_you_sure_to_uninstall_apps">Tem a certeza que deseja desinstalar os %1$saplicativos?</string>
+    <string name="are_you_sure_to_uninstall_apps">Tem certeza de que deseja desinstalar %1$s aplicativos?</string>
     <string name="copy_package_name_to_clipboard">Copiar nome do pacote para a área de transferência</string>
     <string name="no_description_available">Nenhuma descrição disponível</string>
     <string name="app_settings">Informações do aplicativo</string>
-    <string name="app_icon">%1$s ícone</string>
+    <string name="app_icon">%1$s Ícone</string>
     <string name="take_action">Entre em ação</string>
     <string name="search">Pesquisar</string>
     <string name="clear_search">Limpar pesquisa</string>
@@ -14,16 +14,16 @@
     <string name="expand">Expandir</string>
     <string name="collapse">Recolher</string>
     <string name="badge_group_removal_title">Nível de remoção</string>
-    <string name="badge_group_removal_description">From the Universal Debloater Alliance list.</string>
+    <string name="badge_group_removal_description">Da lista da Universal Debloater Alliance.</string>
     <string name="badge_group_community_title">Comunidade</string>
-    <string name="badge_group_community_description">Com base em relatos anônimos de outros usuários do Canta. Exibido apenas quando o compartilhamento de dados de uso estiver ativado e somente quando um número suficiente de pessoas tiver enviado relatos sobre um pacote. Na lista de aplicativos, o nível de remoção aparece em primeiro lugar: esses emblemas só aparecem ali para pacotes que não tenham um, exceto “Possível loop de inicialização”, que é sempre exibido.</string>
+    <string name="badge_group_community_description">Com base em relatos anônimos de outros usuários do Canta. Exibido apenas quando o compartilhamento de dados de uso estiver ativado e somente quando um número suficiente de pessoas tiver enviado relatos sobre um pacote. Na lista de aplicativos, o nível de remoção aparece em primeiro lugar: essas etiquetas só aparecem ali para pacotes que não tenham uma, exceto “Possível loop de inicialização”, que é sempre exibida.</string>
     <string name="badge_group_other_title">Outro</string>
     <string name="badge_recommended_label">RECOMENDADO</string>
     <string name="badge_recommended_description">Pacotes inúteis ou claramente prejudiciais e/ou aplicativos disponíveis no Google Play.</string>
     <string name="badge_advanced_label">AVANÇADO</string>
     <string name="badge_advanced_description">Afeta partes obscuras ou secundárias da funcionalidade, ou aplicativos que não são facilmente ativados/instalados por meio das Configurações ou do Google Play. Essa categoria também é usada para aplicativos que são úteis (teclado padrão, galeria, launcher, aplicativo de música), mas que podem ser facilmente substituídos por uma alternativa melhor.</string>
     <string name="badge_expert_label">ESPECIALISTA</string>
-    <string name="badge_expert_description">Breaks widespread and/or important functionality, but nothing important to the basic operation of the operating system. Removing an \'Expert\' package should not bootloop the device (unless mentioned in the description) but we can\'t guarantee it 100%.</string>
+    <string name="badge_expert_description">Causa falhas generalizadas e/ou afeta funcionalidades importantes, mas nada que comprometa o funcionamento básico do sistema operacional. A remoção de um pacote “Especialista” não deve fazer com que o dispositivo entre em um ciclo infinito de inicialização (a menos que isso seja mencionado na descrição), mas não podemos garantir isso 100%.</string>
     <string name="badge_unsafe_label">INSEGURO</string>
     <string name="badge_unsafe_description">Pode afetar partes essenciais do sistema operacional. A remoção de um pacote “Inseguro” apresenta um risco extremamente alto de causar um loop de inicialização no seu dispositivo.</string>
     <string name="badge_bootloop_description">Os usuários do Canta que removeram esse pacote muitas vezes não relataram que o reinício ocorreu com sucesso depois disso. Removê-lo pode impedir que seu celular seja inicializado.</string>
@@ -38,10 +38,10 @@
     <string name="badge_canta_description">O próprio Canta.</string>
     <string name="helper_notice">O Canta instala um pequeno programa auxiliar na pasta /data/local/tmp do dispositivo para ler e gerenciar aplicativos. Ele fica em execução apenas enquanto o Canta o utiliza.</string>
     <string name="device_android_too_old">Este dispositivo roda uma versão do Android anterior à 9, que o Canta não suporta.</string>
-    <string name="helper_unavailable">Não foi possível configurar o Canta Helper no dispositivo. Verifique se ele está conectado e autorizado e tente novamente.</string>
+    <string name="helper_unavailable">Não foi possível configurar o auxiliar do Canta no dispositivo. Verifique se ele está conectado e autorizado e tente novamente.</string>
     <string name="tab_installed">Aplicativos instalados</string>
     <string name="tab_uninstalled">Aplicativos desinstalados</string>
-    <string name="cannot_uninstall_canta">Você não pode tocar nisso!</string>
+    <string name="cannot_uninstall_canta">O Canta não pode tocar nisso!</string>
     <string name="device_unreachable">Não foi possível acessar o dispositivo. Verifique se ele está conectado e autorizado.</string>
     <string name="app_size">Tamanho: %1$s</string>
     <string name="uninstall">Desinstalar</string>
@@ -54,10 +54,10 @@
     <string name="loading_apps">Carregando os aplicativos</string>
     <string name="badge_info">Informações da etiqueta</string>
     <string name="got_it">Entendi</string>
-    <string name="loading_badges">Carregando Distintivos...</string>
-    <string name="logs">Registro</string>
+    <string name="loading_badges">Carregando etiquetas...</string>
+    <string name="logs">Registros</string>
     <string name="back">Voltar</string>
-    <string name="copy_logs">Copiar Registro</string>
+    <string name="copy_logs">Copiar registros</string>
     <string name="log_copied">Registo copiado para a área de transferência</string>
     <plurals name="clear_selected_apps">
         <item quantity="one">Limpar %1$d selecionado</item>
@@ -65,21 +65,21 @@
     </plurals>
     <plurals name="num_selected_apps">
         <item quantity="one">%1$d aplicativo selecionado</item>
-        <item quantity="other">%1$d Aplicativos selecionados</item>
+        <item quantity="other">%1$d aplicativos selecionados</item>
     </plurals>
     <plurals name="success_uninstalled">
-        <item quantity="one">Você desinstalou os %1$d apps com sucesso!</item>
-        <item quantity="other">Você desinstalou os %1$d apps com sucesso!</item>
+        <item quantity="one">Você desinstalou com sucesso %1$d aplicativo!</item>
+        <item quantity="other">Você desinstalou com sucesso %1$d aplicativos!</item>
     </plurals>
     <plurals name="success_reinstalled">
         <item quantity="one">Você reinstalou os %1$d apps com sucesso!</item>
         <item quantity="other">Você reinstalou os %1$d apps com sucesso!</item>
     </plurals>
     <string name="close">Fechar</string>
-    <string name="canta_description">Canta é um aplicativo desinstalador de código aberto que usa o Shizuku para remover aplicativos do sistema e do usuário. Ele permite que você faça debloat do seu dispositivo como quiser, sem a necessidade de um PC.\n\nAgradecimentos especiais a %1$s.\nO Canta não seria o mesmo sem o trabalho deles.</string>
+    <string name="canta_description">O Canta é um aplicativo de desinstalação de código aberto que utiliza o Shizuku para remover aplicativos do sistema e do usuário. Ele permite que você remova aplicativos desnecessários do dispositivo como quiser, sem precisar de um PC.\n\nAgradecimentos especiais a %1$s.\nO Canta não seria o mesmo sem o trabalho deles.</string>
     <string name="search_apps">Procurar aplicativos</string>
-    <string name="auto_update_bloat_list">Atualizar automaticamente a lista de bloat</string>
-    <string name="auto_update_bloat_list_description">Buscar automaticamente novas versões de informações sobre bloat do aplicativo. Isso garante emblemas e descrições do aplicativo atualizados.</string>
+    <string name="auto_update_bloat_list">Atualizar automaticamente a lista de aplicativos desnecessários</string>
+    <string name="auto_update_bloat_list_description">Buscar automaticamente novas versões das informações sobre aplicativos desnecessários. Isso garante que as etiquetas e as descrições dos aplicativos estejam sempre atualizadas.</string>
     <string name="settings">Definições</string>
     <string name="confirm_uninstall">Confirmar desinstalações</string>
     <string name="app_version">Versão do aplicativo:%1$s</string>
@@ -88,13 +88,13 @@
     <string name="proceed_at_own_risk">Ao clicar em \"Continuar\", você concorda em usar este aplicativo por sua conta e risco.</string>
     <string name="accept">Aceitar</string>
     <string name="exit">Sair</string>
-    <string name="onboarding_contribute_title">Ajude a tornar a desinstalação de aplicativos mais segura</string>
+    <string name="onboarding_contribute_title">Ajude a tornar a remoção de aplicativos mais segura</string>
     <string name="onboarding_contribute_intro">O Canta pode relatar, de forma anônima, quais pacotes do sistema você desinstala, se o seu celular reiniciou normalmente depois disso e se você os reinstalou. Isso contribui para a criação de índices de segurança da comunidade para os pacotes.</string>
     <string name="onboarding_never_sent_title">Nunca enviado</string>
     <string name="onboarding_never_sent">Seus aplicativos instalados, o modelo do dispositivo, os IDs do dispositivo ou da instalação e quaisquer informações da conta.</string>
     <string name="onboarding_ip_note">Seu endereço IP é usado apenas para evitar spam, na forma de um hash que é excluído em até uma semana.</string>
     <string name="onboarding_change_later">Você pode alterar isso a qualquer momento em “Configurações”.</string>
-    <string name="onboarding_opt_out_note">Se você não compartilhar, simplesmente não receberá as pontuações de segurança da comunidade. Os emblemas da UAD continuam disponíveis para todos.</string>
+    <string name="onboarding_opt_out_note">Se você não compartilhar, simplesmente não receberá as pontuações de segurança da comunidade. As etiquetas da UAD continuam disponíveis para todos.</string>
     <string name="onboarding_dont_share">Não compartilhe</string>
     <string name="onboarding_welcome_title">Bem-vindo ao Canta</string>
     <string name="onboarding_welcome_subtitle">Antes de começar, por favor, leia isto.</string>
@@ -102,7 +102,7 @@
     <string name="onboarding_shared_title">O que é compartilhado</string>
     <string name="onboarding_shared">Quais pacotes do sistema você desinstalou, se o celular reiniciou normalmente depois disso e se você os reinstalou. Além disso, a marca do seu celular e a versão do sistema operacional, por exemplo, “Xiaomi, HyperOS 1, Android 14”.</string>
     <string name="onboarding_ip_title">Proteção contra spam</string>
-    <string name="onboarding_badges_title">Seus crachás</string>
+    <string name="onboarding_badges_title">Suas etiquetas</string>
     <string name="onboarding_change_title">Sua escolha</string>
     <string name="community_no_data">Sem dados</string>
     <string name="community_row_device">Seu dispositivo</string>
@@ -147,7 +147,7 @@
     <string name="create_preset_description">Crie uma predefinição a partir de aplicativos desinstalados no momento. Isso salvará uma lista de aplicativos que podem ser compartilhados e aplicados em outros dispositivos.</string>
     <string name="preset_name">Nome da predefinição</string>
     <string name="preset_name_missing_error">Nome é obrigatório</string>
-    <string name="preset_name_placeholder">por exemplo, Samsung Bloatware</string>
+    <string name="preset_name_placeholder">ex., Aplicativos desnecessários da Samsung</string>
     <string name="optional_description">Descrição (Opcional)</string>
     <string name="preset_description_placeholder">Descreva o que esta predefinição remove...</string>
     <string name="save">Salvar</string>
@@ -178,16 +178,16 @@
     <string name="commits_url_description">Onde obter informações de commit de atualizações de</string>
     <string name="advanced_settings">Configurações avançadas</string>
     <string name="click_to_expand">Clique para expandir</string>
-    <string name="bloat_list_url">URL da lista Bloat</string>
-    <string name="bloat_list_url_description">De onde obter distintivos e descrições.</string>
+    <string name="bloat_list_url">URL da lista de aplicativos desnecessários</string>
+    <string name="bloat_list_url_description">De onde obter as etiquetas e descrições.</string>
     <string name="allow_unsafe_selections">Permitir seleções não seguras</string>
     <string name="allow_unsafe_uninstalls_description">Se permitir a seleção de aplicativos marcados como inseguros (aplicar predefinições ignora isso já).</string>
     <string name="donate">Doar</string>
     <string name="canta_donate_request">Está gostando do Canta? Ele foi criado no meu tempo livre com a privacidade em mente - sem anúncios, sem rastreamento. Se você achar útil, considere apoiar seu desenvolvimento!</string>
     <string name="success">Sucesso %1$s!</string>
-    <string name="hide_success_dialog">Ocultar o ‘pop-up\' de sucesso</string>
-    <string name="hide_success_dialog_description">Oculta o ‘pop-up\' de sucesso após desinstalar / reinstalar.</string>
-    <string name="auth_required">Autenticação requerida</string>
+    <string name="hide_success_dialog">Ocultar caixa de diálogo de sucesso</string>
+    <string name="hide_success_dialog_description">Oculta a caixa de diálogo de sucesso após a desinstalação/reinstalação.</string>
+    <string name="auth_required">Autenticação necessária</string>
     <string name="auth_required_description">Esta ação requer privilégios mais altos.</string>
     <string name="require_auth_setting_desc">Exigir autenticação para desinstalar ou reinstalar aplicativos.</string>
     <string name="require_auth_setting">Requer autenticação</string>
@@ -210,7 +210,7 @@
     <string name="device_busy_linux">O dispositivo está ocupado: outro programa neste computador o está utilizando. No Linux, geralmente trata-se do ModemManager, de um servidor adb ou de um monitor de transferência de arquivos (MTP). Encerre esses programas (por exemplo, sudo systemctl stop ModemManager), desconecte o celular e reconecte-o; em seguida, selecione-o novamente.</string>
     <string name="crash_report_title">O Canta travou da última vez</string>
     <string name="crash_report_description">Este relatório fica armazenado no seu dispositivo. Ele contém apenas a versão do aplicativo, a plataforma, a versão do sistema operacional, a hora e o erro. Você pode compartilhá-lo como uma issue no GitHub para ajudar a corrigir o bug.</string>
-    <string name="crash_report_open_issue">Abrir uma solicitação no GitHub</string>
+    <string name="crash_report_open_issue">Abrir uma issue no GitHub</string>
     <string name="crash_report_copy">Copiar</string>
     <string name="crash_report_dismiss">Ignorar</string>
 </resources>
