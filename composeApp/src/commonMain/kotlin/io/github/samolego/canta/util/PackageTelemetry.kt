@@ -140,6 +140,7 @@ class PackageTelemetry(
     private val handler: CantaHandler,
     private val telemetry: Telemetry,
     private val settings: CantaSettings,
+    private val scores: PublishedScores,
     private val clock: Clock = Clock.System,
 ) {
     /**
@@ -165,7 +166,8 @@ class PackageTelemetry(
         if (!settings.analyticsEnabledFlow.first()) return null
         // The key only exists in debug builds; release builds never ask for preview scores.
         val key = BuildFlags.PREVIEW_KEY.takeIf { preview && BuildFlags.IS_DEBUG && it.isNotEmpty() }
-        return telemetry.fetchScores(handler.deviceContext(), key)
+        val device = handler.deviceContext()
+        return if (key != null) telemetry.fetchScores(device, key) else scores.fetch(device)
     }
 
     /** Forgets everything queued and pending (analytics turned off). */

@@ -380,9 +380,12 @@ class PackageTelemetryTest {
             respond("{\"challenge\":\"00112233445566778899aabbccddeeff.1790000000\",\"sig\":\"abcd\"}")
         })
         val telemetry = Telemetry(client, "android", CoroutineScope(Job()), { settings.analyticsEnabledFlow.first() })
-        val packages = PackageTelemetry(handler, telemetry, settings, object : Clock {
-            override fun now() = this@PackageTelemetryTest.now
-        })
+        val packages = PackageTelemetry(
+            handler, telemetry, settings, PublishedScores(client, MemoryStorage(), conditional = true),
+            object : Clock {
+                override fun now() = this@PackageTelemetryTest.now
+            },
+        )
 
         /** Makes the next read of the boot id wait: completes the first when it starts, continues on the second. */
         fun holdBootId(): Pair<CompletableDeferred<Unit>, CompletableDeferred<Unit>> {

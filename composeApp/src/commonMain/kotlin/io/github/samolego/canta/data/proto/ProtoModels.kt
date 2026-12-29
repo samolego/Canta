@@ -87,3 +87,21 @@ data class CantaPresetProto(
 data class PresetsListProto(
     @ProtoNumber(1) val presets: List<CantaPresetProto> = emptyList(),
 )
+
+/** The downloaded community score files (see `PublishedScores`); a cache, safe to lose. */
+@Serializable
+data class ScoreCacheProto(
+    @ProtoNumber(1) val files: List<ScoreFileProto> = emptyList(),
+)
+
+/** One published score file: its [path] under the scores URL, as last downloaded. */
+@Serializable
+data class ScoreFileProto(
+    @ProtoNumber(1) val path: String = "",
+    /** The server's ETag for [body]; blank if it sent none. */
+    @ProtoNumber(2) val etag: String = "",
+    /** The file's JSON; "[]" for a file the server doesn't have (no scores for that ROM). */
+    @ProtoNumber(3) val body: String = "",
+    /** When the server last confirmed [body] (epoch millis). */
+    @ProtoNumber(4) val checkedAt: Long = 0,
+)

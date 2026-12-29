@@ -15,6 +15,7 @@ import io.github.samolego.canta.testing.offlineBloatRepository
 import io.github.samolego.canta.ui.AppsType
 import io.github.samolego.canta.util.DeviceContext
 import io.github.samolego.canta.util.PackageTelemetry
+import io.github.samolego.canta.util.PublishedScores
 import io.github.samolego.canta.util.Telemetry
 import io.github.samolego.canta.util.cohortWeekOf
 import io.github.samolego.canta.util.currentTimeMillis
@@ -23,7 +24,6 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
 import io.ktor.http.HttpStatusCode
-import io.ktor.http.content.TextContent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -99,7 +99,7 @@ class AppListViewModelTest {
         val settings = CantaSettings(MemoryStorage()).apply { setAnalyticsEnabled(true) }
         val noNetwork = HttpClient(MockEngine { error("tests must not use the network") })
         val telemetry = Telemetry(noNetwork, "android", CoroutineScope(Job()), { false })
-        val viewModel = AppListViewModel(handler, offlineBloatRepository(), PackageTelemetry(handler, telemetry, settings))
+        val viewModel = AppListViewModel(handler, offlineBloatRepository(), PackageTelemetry(handler, telemetry, settings, PublishedScores(noNetwork, MemoryStorage(), conditional = true)))
         viewModel.loadApps().join()
         viewModel.selectedApps.addAll(listOf("com.a", "com.b"))
 
@@ -198,7 +198,7 @@ class AppListViewModelTest {
         val settings = CantaSettings(MemoryStorage())
         private val client = HttpClient(MockEngine { request ->
             requests++
-            if (heldRom != null && (request.body as TextContent).text.contains(heldRom)) {
+            if (heldRom != null && request.url.encodedPath.contains("/$heldRom/")) {
                 held.complete(Unit)
                 gate.await()
             }
@@ -212,7 +212,10 @@ class AppListViewModelTest {
 
         suspend fun telemetry(handler: FakeHandler, analytics: Boolean): PackageTelemetry {
             settings.setAnalyticsEnabled(analytics)
-            return PackageTelemetry(handler, Telemetry(client, "android", CoroutineScope(Job()), { analytics }), settings)
+            return PackageTelemetry(
+                handler, Telemetry(client, "android", CoroutineScope(Job()), { analytics }), settings,
+                PublishedScores(client, MemoryStorage(), conditional = true),
+            )
         }
 
         suspend fun release() {

@@ -5,6 +5,7 @@ import io.github.samolego.canta.data.CantaSettings
 import io.github.samolego.canta.data.bloat.BloatRepository
 import io.github.samolego.canta.data.preset.CantaPresetStore
 import io.github.samolego.canta.util.PackageTelemetry
+import io.github.samolego.canta.util.PublishedScores
 import io.github.samolego.canta.util.Telemetry
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +34,7 @@ object StoredData {
     const val SETTINGS = "app_settings.pb"
     const val PRESETS = "presets.pb"
     const val BLOAT_LIST = "bloat_list.json"
+    const val SCORES = "community_scores.pb"
 }
 
 /**
@@ -46,6 +48,12 @@ fun cantaAppDependencies(
     /** Reported with analytics: "android", "desktop" or "web". */
     platformName: String,
     handler: (CantaSettings) -> CantaHandler,
+    /**
+     * Whether cached score files are revalidated with conditional requests (`If-None-Match`).
+     * False in browsers: GitHub Pages, which serves the score files, refuses the CORS preflight
+     * that header needs; the browser cache revalidates them there instead.
+     */
+    conditionalScoreRequests: Boolean = true,
 ): CantaAppDependencies {
     val settings = CantaSettings(storage(StoredData.SETTINGS))
     val client = HttpClient()
@@ -63,6 +71,9 @@ fun cantaAppDependencies(
         platform = platform,
         bloatRepository = BloatRepository(client, storage(StoredData.BLOAT_LIST), settings),
         telemetry = telemetry,
-        packageTelemetry = PackageTelemetry(cantaHandler, telemetry, settings),
+        packageTelemetry = PackageTelemetry(
+            cantaHandler, telemetry, settings,
+            PublishedScores(client, storage(StoredData.SCORES), conditional = conditionalScoreRequests),
+        ),
     )
 }

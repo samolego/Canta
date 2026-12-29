@@ -426,9 +426,11 @@ class Telemetry(
     )
 
     /**
-     * Community scores by package name, or null if the overall ones couldn't be
-     * fetched. With a known ROM in [device] the scores for the ROM family and
+     * Community scores by package name, read from the Supabase functions, or null if the overall
+     * ones couldn't be fetched. With a known ROM in [device] the scores for the ROM family and
      * for its version are fetched too; if either fails, those rows are left out.
+     *
+     * Only for the preview scores ([previewKey]): the regular ones come from [PublishedScores].
      */
     suspend fun fetchScores(device: DeviceContext? = null, previewKey: String? = null): Map<String, CommunityScore>? {
         val preview = previewKey != null
@@ -447,12 +449,7 @@ class Telemetry(
         ).orEmpty()
         val family = if (known) forRom(-1) else emptyMap()
         val forDevice = if (known) forRom(device!!.romVersion) else emptyMap()
-        val label = device?.romLabel().orEmpty()
-        val familyLabel = if (known) romName(device!!.rom) else ""
-        val rom = if (known) device!!.rom else null
-        return (overall.keys + family.keys + forDevice.keys).associateWith {
-            CommunityScore(overall[it], forDevice[it], label, family[it], rom, familyLabel, device?.romVersion ?: 0)
-        }
+        return combineScores(overall, family, forDevice, device)
     }
 
     /** All rows of [function], fetched page by page (the server caps each response); null if any page fails. */
@@ -483,6 +480,22 @@ class Telemetry(
     } catch (e: Exception) {
         LogUtils.w(TAG, "Fetching $function failed: $e")
         null
+    }
+}
+
+/** The [overall], ROM [family] and [forDevice] (ROM version) rows of each package, as seen from [device]. */
+internal fun combineScores(
+    overall: Map<String, PackageScore>,
+    family: Map<String, PackageScore>,
+    forDevice: Map<String, PackageScore>,
+    device: DeviceContext?,
+): Map<String, CommunityScore> {
+    val known = device != null && device.hasRom
+    val label = device?.romLabel().orEmpty()
+    val familyLabel = if (known) romName(device!!.rom) else ""
+    val rom = if (known) device!!.rom else null
+    return (overall.keys + family.keys + forDevice.keys).associateWith {
+        CommunityScore(overall[it], forDevice[it], label, family[it], rom, familyLabel, device?.romVersion ?: 0)
     }
 }
 

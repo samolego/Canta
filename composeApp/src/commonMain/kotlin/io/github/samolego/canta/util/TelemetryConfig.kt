@@ -1,6 +1,7 @@
 package io.github.samolego.canta.util
 
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 
 /** Constants for the opt-in package-safety telemetry (see [Telemetry]). */
@@ -10,7 +11,22 @@ object TelemetryConfig {
     /** Supabase publishable key; meant to be public. */
     const val PUBLISHABLE_KEY = "sb_publishable_2gyUfMGAKMro9MtNgVXxjg_uv8vxGy-"
 
-    /** Rows per score page; the server returns at most this many rows per request. */
+    /**
+     * Where the community scores are published once a day as static files (GitHub Pages, see
+     * `.github/workflows/publish_scores.yml`), so reading them costs the Supabase project nothing.
+     */
+    const val SCORES_URL = "https://samolego.github.io/canta-scores/v1/"
+
+    /**
+     * How long downloaded score files are used before being checked again. They change once a
+     * day, and a check is a conditional request that only downloads a file that changed.
+     */
+    val SCORES_MAX_AGE = 12.hours
+
+    /** Cached score files not needed for this long (e.g. another device's ROM) are forgotten. */
+    val SCORES_KEEP = 30.days
+
+    /** Rows per score page (preview scores, read from Supabase); the server returns at most this many rows per request. */
     const val SCORES_PAGE_SIZE = 1000
 
     /** Most score pages fetched per function, as a safety cap. */

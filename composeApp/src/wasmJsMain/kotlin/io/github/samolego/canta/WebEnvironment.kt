@@ -16,4 +16,5 @@ fun provideWebDependencies(): CantaAppDependencies =
         platform = WebCantaPlatform(),
         platformName = "web",
         handler = { WebCantaHandler() },
+        conditionalScoreRequests = false,
     )

@@ -21,7 +21,7 @@ fun provideAndroidDependencies(context: Context, platform: AndroidCantaPlatform)
     val legacyDataStoreDirectory = File(appContext.filesDir, "datastore")
     return cantaAppDependencies(
         storage = { name ->
-            val directory = if (name == StoredData.BLOAT_LIST) appContext.filesDir else legacyDataStoreDirectory
+            val directory = if (name == StoredData.BLOAT_LIST || name == StoredData.SCORES) appContext.filesDir else legacyDataStoreDirectory
             FileAppStorage(File(directory, name))
         },
         platform = platform,

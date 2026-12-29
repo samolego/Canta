@@ -1,0 +1,89 @@
+name: Publish Community Scores
+
+# Publishes the community scores as static files to the samolego/canta-scores repository, whose
+# GitHub Pages serve them at https://samolego.github.io/canta-scores/v1/ (the app's
+# TelemetryConfig.SCORES_URL). A separate repository, so publishing never rebuilds the docs site.
+#
+# Rollout, once, in this order (app releases that read the files must not ship before step 4):
+# 1. Create samolego/canta-scores: public, default branch "main" (this workflow pushes to main;
+#    another default would be pushed to but never served), with a first commit (e.g. a README:
+#    checkout fails on an empty repository). Enable Pages: Settings > Pages > Deploy from a
+#    branch > main, / (root).
+# 2. Create an SSH key pair; add the public key to canta-scores as a deploy key with write
+#    access, and the private key to this repository as the SCORES_DEPLOY_KEY secret.
+# 3. Push the 20261229220000_static_scores migration to master (supabase_migrations.yml applies
+#    it; it adds private.score_files(), which this workflow reads).
+# 4. Run this workflow by hand (Actions > Publish Community Scores > Run workflow) and check that
+#    https://samolego.github.io/canta-scores/v1/all.json loads.
+# 5. Release the app.
+
+on:
+  schedule:
+    # The scores are recomputed at 00:15 UTC (the canta-daily-scores cron job).
+    - cron: "40 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-scores
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      # The same scoped token the migrations workflow uses.
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      # Not a secret (it is in the app's API URL).
+      SUPABASE_PROJECT_ID: aahwoixjjlopftjqnner
+    steps:
+      - name: Export scores
+        run: |
+          curl --fail-with-body --silent --show-error --retry 3 \
+            -X POST "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d '{"query": "select path, body from private.score_files() order by path"}' \
+            -o files.json
+          # Never publish a broken export over good files.
+          jq -e 'type == "array" and any(.[]; .path == "all.json")
+                 and all(.[]; .path | test("^(all|rom/[a-z0-9_]+/-?[0-9]+)\\.json$"))
+                 and all(.[]; .body | fromjson | type == "array")' files.json > /dev/null
+          rm -rf out && mkdir -p out/v1
+          jq -r '.[].path' files.json | while read -r file; do
+            mkdir -p "out/v1/$(dirname "$file")"
+            jq -r --arg p "$file" '.[] | select(.path == $p) | .body' files.json > "out/v1/$file"
+          done
+          echo "Exported $(jq length files.json) files, $(du -sh out/v1 | cut -f1)"
+
+      - name: Checkout canta-scores
+        uses: actions/checkout@v4
+        with:
+          repository: samolego/canta-scores
+          ssh-key: ${{ secrets.SCORES_DEPLOY_KEY }}
+          path: site
+
+      - name: Publish if changed
+        working-directory: site
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r ../out/v1 v1
+          # Plain files: no Jekyll build.
+          touch .nojekyll
+          cat > README.md <<'EOF'
+          Community package scores for [Canta](https://github.com/samolego/Canta), published daily by its
+          `publish_scores.yml` workflow. Generated; don't edit by hand.
+          EOF
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Scores unchanged; nothing to publish."
+            exit 0
+          fi
+          # One commit only, replaced each day, so the repository doesn't grow with old data.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan publish
+          git commit --quiet -m "Scores of $(date -u +%F)"
+          git push --force origin publish:main
