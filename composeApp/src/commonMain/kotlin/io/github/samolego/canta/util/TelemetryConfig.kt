@@ -15,7 +15,7 @@ object TelemetryConfig {
      * Where the community scores are published once a day as static files (GitHub Pages, see
      * `.github/workflows/publish_scores.yml`), so reading them costs the Supabase project nothing.
      */
-    const val SCORES_URL = "https://samolego.github.io/canta-scores/v1/"
+    const val SCORES_URL = "https://samolego.github.io/Canta/scores/v1/"
 
     /**
      * How long downloaded score files are used before being checked again. They change once a

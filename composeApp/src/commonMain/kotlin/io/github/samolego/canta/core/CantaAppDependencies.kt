@@ -51,7 +51,8 @@ fun cantaAppDependencies(
     /**
      * Whether cached score files are revalidated with conditional requests (`If-None-Match`).
      * False in browsers: GitHub Pages, which serves the score files, refuses the CORS preflight
-     * that header needs; the browser cache revalidates them there instead.
+     * that header needs when the app runs on another origin (e.g. localhost); the browser cache
+     * revalidates them there instead.
      */
     conditionalScoreRequests: Boolean = true,
 ): CantaAppDependencies {

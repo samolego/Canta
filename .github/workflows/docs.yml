@@ -105,10 +105,18 @@ jobs:
           npm run site:build:no-wasm
         working-directory: repo-docs
 
+      # A deploy replaces the whole site, including the scores publish_scores.yml put there.
+      - name: Export community scores
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: repo-docs/.github/scripts/export_scores.sh repo-docs/docs/.vitepress/dist
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: repo-docs/docs/.vitepress/dist
+          # publish_scores.yml deploys this bundle again with new scores (default: 1 day).
+          retention-days: 90
 
   deploy:
     environment:
