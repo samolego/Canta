@@ -1,0 +1,79 @@
+name: 🛒🚀 Publish to Google Play
+
+# Runs when a GitHub release is published (e.g. the draft created by
+# release.yml). Pre-releases are skipped.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publishPlay:
+    name: 🤖🛒 Build AAB & upload to Google Play
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21.x"
+          cache: "gradle"
+          distribution: "adopt"
+
+      - name: 🔐 Retrieve base64 keystore
+        uses: timheuer/base64-to-file@v1.2
+        with:
+          fileName: "android-keystore.jks"
+          fileDir: "${{ github.workspace }}/"
+          encodedString: ${{ secrets.KEYSTORE_FILE_BASE64 }}
+
+      - name: 📝🔐 Create keystore.properties file
+        env:
+          KEYSTORE_PROPERTIES_PATH: ${{ github.workspace }}/key.properties
+        run: |
+          {
+            echo "storeFile=${{ github.workspace }}/android-keystore.jks"
+            echo "keyAlias=${{ secrets.KEYSTORE_KEY_ALIAS }}"
+            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+            echo "keyPassword=${{ secrets.KEYSTORE_KEY_PASSWORD }}"
+          } > "$KEYSTORE_PROPERTIES_PATH"
+
+      - name: 🤖📦 Build Android App Bundle
+        run: ./gradlew :androidApp:bundleRelease
+
+      - name: 📝 Write release notes
+        env:
+          # Passed via env, not inlined, so the release body can't inject shell.
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          mkdir -p whatsnew
+          # Play allows at most 500 characters of release notes per language.
+          python3 - <<'EOF'
+          import os
+          body = (os.environ.get("RELEASE_BODY") or "").strip()
+          if len(body) > 500:
+              body = body[:497].rstrip() + "..."
+          if body:
+              with open("whatsnew/whatsnew-en-US", "w", encoding="utf-8") as f:
+                  f.write(body)
+              print(body)
+          EOF
+
+      - name: 🛒 Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.samolego.canta
+          releaseFiles: androidApp/build/outputs/bundle/release/androidApp-release.aab
+          releaseName: ${{ github.event.release.name || github.ref_name }}
+          track: ${{ vars.PLAY_TRACK || 'production' }}
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}
+          whatsNewDirectory: whatsnew
+          mappingFile: androidApp/build/outputs/mapping/release/mapping.txt
