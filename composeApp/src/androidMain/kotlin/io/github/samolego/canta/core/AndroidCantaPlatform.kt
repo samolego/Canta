@@ -1,5 +1,6 @@
 package io.github.samolego.canta.core
 
+import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -91,6 +92,24 @@ class AndroidCantaPlatform(
                 return
             }
         }.build()
+
+        // Nothing to authenticate against: there is no enrolled biometric
+        // sensor or credential, so prompting would only error out and block
+        // uninstalling forever. Continue without authentication.
+        val authenticators = promptInfo.allowedAuthenticators
+        val keyguard = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        // androidx canAuthenticate(int) handles the API-level mapping itself;
+        // isKeyguardSecure covers the credential half of the combo on API 29,
+        // where androidx cannot see credentials.
+        val enrolled = BiometricManager.from(context)
+            .canAuthenticate(authenticators) !=
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ||
+            keyguard.isKeyguardSecure
+        if (!enrolled) {
+            LogUtils.w(TAG, "No biometrics or credential enrolled; continuing without authentication")
+            onSuccess()
+            return
+        }
 
         val biometricPrompt = BiometricPrompt(
             activity,
