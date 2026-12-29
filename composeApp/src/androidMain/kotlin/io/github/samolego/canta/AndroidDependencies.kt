@@ -12,7 +12,7 @@ import java.io.File
 /**
  * Builds the [CantaAppDependencies] for the Android target. Call once from the
  * Android application class; the MainActivity attaches/detaches itself to the
- * [platform] for activity-scoped flows (biometrics).
+ * [platform] for activity-scoped flows (biometrics, permissions).
  */
 fun provideAndroidDependencies(context: Context, platform: AndroidCantaPlatform): CantaAppDependencies {
     val appContext = context.applicationContext
@@ -26,6 +26,6 @@ fun provideAndroidDependencies(context: Context, platform: AndroidCantaPlatform)
         },
         platform = platform,
         platformName = "android",
-        handler = { AndroidCantaHandler(appContext) },
+        handler = { AndroidCantaHandler(appContext, platform::requestAppListAccess) },
     )
 }

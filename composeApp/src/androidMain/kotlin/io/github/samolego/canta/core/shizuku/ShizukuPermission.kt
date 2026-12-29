@@ -10,7 +10,6 @@ object ShizukuPermission {
     private const val SHIZUKU_PACKAGE_NAME = "moe.shizuku.privileged.api"
     private const val SHIZUKU_CODE = 0xCA07A
 
-    private val isSui: Boolean = Sui.init("io.github.samolego.canta")
     private val TAG: String = ShizukuPermission::class.java.simpleName
     // Written from Shizuku's binder threads.
     @Volatile
@@ -36,7 +35,7 @@ object ShizukuPermission {
         } else if (isPermissionGranted()) {
             LogUtils.i(
                 TAG,
-                "Shizuku permission result: ${Shizuku.checkSelfPermission()}, sui status: $isSui"
+                "Shizuku permission result: ${Shizuku.checkSelfPermission()}, sui status: ${Sui.isSui()}"
             )
             onPermissionResult(PackageManager.PERMISSION_GRANTED)
         } else {
@@ -54,30 +53,34 @@ object ShizukuPermission {
         }
     }
 
+    /** Whether Shizuku (or Sui) is up and supports runtime permissions. */
+    private fun isRunning(): Boolean = binderStatus && !Shizuku.isPreV11()
+
     private fun checkRequirements(): Boolean {
-        return binderStatus && !Shizuku.isPreV11() && !Shizuku.shouldShowRequestPermissionRationale()
+        return isRunning() && !Shizuku.shouldShowRequestPermissionRationale()
     }
 
+    /** Sui needs this check too: having its binder doesn't mean the user allowed Canta (#98). */
     private fun isPermissionGranted(): Boolean {
-        return isSui || Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     }
 
+    /**
+     * Doesn't look at the "denied" flag [checkRequirements] uses: Shizuku caches
+     * it, so it would hide a permission granted later in the Shizuku/Sui app.
+     */
     fun isCantaAuthorized(): Boolean {
-        return checkRequirements() && isPermissionGranted()
+        return isRunning() && isPermissionGranted()
     }
 
     fun privilegeStatus(packageManager: PackageManager): PrivilegeStatus {
-        if (isSui || isCantaAuthorized()) {
-            return PrivilegeStatus.ACTIVE
-        }
+        if (isCantaAuthorized()) return PrivilegeStatus.ACTIVE
+        // Before the package lookup: Sui is a Magisk module, with no app to find.
+        if (isRunning()) return PrivilegeStatus.NOT_AUTHORIZED
         return try {
             packageManager.getPackageInfo(SHIZUKU_PACKAGE_NAME, 0)
-            if (Shizuku.pingBinder() && !Shizuku.isPreV11()) {
-                PrivilegeStatus.NOT_AUTHORIZED
-            } else {
-                // Installed (the lookup above succeeded) but the service isn't up.
-                PrivilegeStatus.NOT_RUNNING
-            }
+            // Installed (the lookup above succeeded) but the service isn't up.
+            PrivilegeStatus.NOT_RUNNING
         } catch (e: PackageManager.NameNotFoundException) {
             PrivilegeStatus.NOT_AVAILABLE
         }

@@ -42,6 +42,8 @@ import kotlin.math.roundToInt
  */
 class AndroidCantaHandler(
     private val context: Context,
+    /** Asks for access to the app list where the ROM requires it; returns once answered. */
+    private val requestAppListAccess: suspend () -> Unit,
 ) : CantaHandler {
 
     private companion object {
@@ -86,6 +88,7 @@ class AndroidCantaHandler(
         get() = ShizukuPermission.privilegeStatus(packageManager)
 
     override suspend fun loadApps(): List<AppInfo> = withContext(packageDispatcher) {
+        requestAppListAccess()
         // Reading labels loads each app's resources, which is slow on a cold
         // start; read packages in parallel, like the ADB helper does.
         packages = packageManager.getAllPackages()
