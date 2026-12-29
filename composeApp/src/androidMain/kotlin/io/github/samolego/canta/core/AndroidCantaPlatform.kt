@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.widget.Toast
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -63,14 +64,33 @@ class AndroidCantaPlatform(
         }
         val executor = ContextCompat.getMainExecutor(context)
 
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+        fun promptWith(authenticators: Int) = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setSubtitle(subtitle)
-            .setAllowedAuthenticators(
-                BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            .setAllowedAuthenticators(authenticators)
+
+        // BIOMETRIC_STRONG | DEVICE_CREDENTIAL throws IllegalArgumentException
+        // on API 29 and below (https://github.com/samolego/Canta/issues/420),
+        // so fall back to the credential-compatible weak set there, and to
+        // strong-only if even that is rejected by the device.
+        val promptInfo = try {
+            promptWith(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                else
+                    BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
             )
-            .build()
+        } catch (e: IllegalArgumentException) {
+            LogUtils.w(TAG, "Credential combo rejected, falling back to strong biometrics only")
+            try {
+                promptWith(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            } catch (e: IllegalArgumentException) {
+                LogUtils.e(TAG, "No supported authenticator combination on this device")
+                return
+            }
+        }.build()
 
         val biometricPrompt = BiometricPrompt(
             activity,
