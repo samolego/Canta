@@ -48,7 +48,7 @@
     <string name="reinstall">Zainstaluj ponownie</string>
     <string name="uninstall_incomplete">Odinstalowanie niekompletne</string>
     <string name="reinstall_incomplete">Ponowna instalacja niekompletna</string>
-    <string name="unconfirmed_packages">Canta could not confirm the result for these packages:</string>
+    <string name="unconfirmed_packages">Canta nie była w stanie potwierdzić wyniku dla tych pakietów:</string>
     <string name="only_system">Tylko aplikacje systemowe</string>
     <string name="no_apps_found">Nie znaleziono żadnych aplikacji</string>
     <string name="loading_apps">Ładowanie listy aplikacji</string>
@@ -94,11 +94,11 @@
     <string name="no_warranty_content">Ta aplikacja dostarcza rekomendacje dotyczące usuwania aplikacji na podstawie informacji od stron trzecich. Te rekomendacje mają charakter informacyjny i nie gwarantują bezpieczeństwa ani kompatybilności z Twoim konkretnym urządzeniem. Odinstalowywanie aplikacji systemowych może prowadzić do nieoczekiwanych problemów, w tym między innymi: utratę funkcjonalności, niestabilność systemu, bootlopów, utratę danych itp. Twórca tej aplikacji nie ponosi odpowiedzialności za jakiekolwiek szkody wyrządzone Twojemu urządzeniu w wyniku stosowania się do dostarczonych rekomendacji.</string>
     <string name="disclaimer">Uwaga! Brak gwarancji</string>
     <string name="proceed_at_own_risk">Wybierając „Kontynuuj”, zgadzasz się na korzystanie z tej aplikacji na własne ryzyko.</string>
-    <string name="accept">Accept</string>
-    <string name="exit">Exit</string>
-    <string name="onboarding_contribute_title">Help make debloating safer</string>
-    <string name="onboarding_contribute_intro">Canta can anonymously report which system packages you uninstall, whether your phone restarted fine afterwards, and whether you reinstalled them. This builds community safety scores for packages.</string>
-    <string name="onboarding_never_sent_title">Never sent</string>
+    <string name="accept">Akceptuj</string>
+    <string name="exit">Wyjdź</string>
+    <string name="onboarding_contribute_title">Pomóż uczynić usuwanie zbędnego oprogramowania bezpieczniejszym</string>
+    <string name="onboarding_contribute_intro">Canta może anonimowo zgłaszać które pakiety systemowe odinstalowałeś, czy telefon uruchomił się ponownie bez problemu i czy je ponownie zainstalowałeś. Pozwala to na budowanie ocen bezpieczeństwa pakietów w społeczności.</string>
+    <string name="onboarding_never_sent_title">Nigdy nie wysłano</string>
     <string name="onboarding_never_sent">Your installed user apps, device model, device or install IDs, and any account information.</string>
     <string name="onboarding_ip_note">Your IP address is only used to prevent spam, as a hash that is deleted within a week.</string>
     <string name="onboarding_change_later">You can change this anytime in Settings.</string>
