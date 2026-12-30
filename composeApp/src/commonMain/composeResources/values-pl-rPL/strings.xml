@@ -130,13 +130,13 @@
     <string name="community_bootloop_warning">Raporty społeczności mówią że co najmniej jedna z tych aplikacji może wywołać pętlę restartowania urządzenia.</string>
     <string name="show_whats_sent">Pokaż co zostało wysłane</string>
     <string name="whats_sent_title">Co jest wysyłane</string>
-    <string name="whats_sent_description">This is an example of the reports Canta sends. To download community scores, Canta also sends your ROM and its major version. Nothing else about your phone is sent.</string>
-    <string name="privacy_policy">Privacy policy</string>
-    <string name="analytics_section">Package analytics</string>
-    <string name="share_package_data">Share anonymous package data</string>
-    <string name="share_package_data_description">Get community safety scores by sharing which system packages you remove, plus your phone brand and OS version. No IDs.</string>
-    <string name="share_package_data_confirm_title">Share anonymous package data?</string>
-    <string name="contribute">Contribute</string>
+    <string name="whats_sent_description">Jest to przykład raportów wysyłanych przez Canta. Aby pobrać wyniki społeczności Canta wysyła również Twój ROM i jego główną wersję. Nic więcej w twoim telefonie nie jest wysyłane.</string>
+    <string name="privacy_policy">Polityka prywatności</string>
+    <string name="analytics_section">Analiza pakietów</string>
+    <string name="share_package_data">Udostępnij anonimowe dane pakietu</string>
+    <string name="share_package_data_description">Uzyskaj wyniki bezpieczeństwa społeczności poprzez udostępnianie pakietów systemowych które usuwasz, oraz Twojej marki telefonu i wersji systemu operacyjnego. Brak identyfikatorów.</string>
+    <string name="share_package_data_confirm_title">Udostępnić anonimowe dane pakietu?</string>
+    <string name="contribute">Wnieś wkład</string>
     <string name="confirm_uninstall_description">Czy pokazywać okno dialogowe w celu potwierdzenia odinstalowania?</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="select_all_tip">Stuknij jeszcze %1$d razy, aby włączyć funkcję zaznaczania wszystkiego.</string>
@@ -216,9 +216,9 @@
     <string name="device_no_longer_available">Wybrane urządzenie nie jest już dostępne. Wybierz je ponownie.</string>
     <string name="device_busy">Urządzenie jest już używane przez inny program lub przeglądarkę. Zamknij, odłącz urządzenie i podłącz je ponownie.</string>
     <string name="device_busy_linux">Urządzenie jest zajęte: inny program na tym komputerze korzysta z niego. Na Linuxie jest to często ModemManager, serwer adb lub monitor transferu plików (MTP). Zatrzymaj je (np. sudo systemctl stop ModemManager), odłącz telefon i podłącz go ponownie a następnie wybierz ponownie.</string>
-    <string name="crash_report_title">Canta crashed last time</string>
-    <string name="crash_report_description">This report stays on your device. It contains only the app version, platform, OS version, time and the error. You can share it as a GitHub issue to help fix the bug.</string>
-    <string name="crash_report_open_issue">Open GitHub issue</string>
-    <string name="crash_report_copy">Copy</string>
-    <string name="crash_report_dismiss">Dismiss</string>
+    <string name="crash_report_title">Canta uległa awarii ostatnio</string>
+    <string name="crash_report_description">Ten raport pozostaje na Twoim urządzeniu. Zawiera tylko wersję aplikacji, platformę, wersję systemu operacyjnego, czas i błąd. Możesz udostępnić go jako problem na GitHub aby pomóc naprawić błąd.</string>
+    <string name="crash_report_open_issue">Otwórz problem na GitHub</string>
+    <string name="crash_report_copy">Kopiuj</string>
+    <string name="crash_report_dismiss">Odrzuć</string>
 </resources>
