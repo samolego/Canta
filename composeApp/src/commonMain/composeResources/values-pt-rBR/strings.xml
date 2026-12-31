@@ -85,7 +85,7 @@
     <string name="app_version">Versão do aplicativo:%1$s</string>
     <string name="no_warranty_content">Este aplicativo fornece recomendações de remoção de aplicativos com base em informações de terceiros. Essas recomendações são de natureza informativa e não garantem a segurança ou compatibilidade com o seu dispositivo específico. Desinstalar aplicativos do sistema pode causar problemas inesperados, incluindo, entre outros: perda de funcionalidade, instabilidade do sistema, bootloops do dispositivo, perda de dados, etc. O desenvolvedor deste aplicativo não se responsabiliza por quaisquer danos causados ao seu dispositivo resultantes da observância das recomendações fornecidas.</string>
     <string name="disclaimer">Aviso - Sem Garantia</string>
-    <string name="proceed_at_own_risk">Ao clicar em "Continuar", você concorda em usar este aplicativo por sua conta e risco.</string>
+    <string name="proceed_at_own_risk">Ao clicar em \"Continuar\", você concorda em usar este aplicativo por sua conta e risco.</string>
     <string name="accept">Aceitar</string>
     <string name="exit">Sair</string>
     <string name="onboarding_contribute_title">Ajude a tornar a remoção de aplicativos mais segura</string>
@@ -120,8 +120,8 @@
     <string name="community_verdict_breaks">Frequentemente reinstalado</string>
     <string name="community_verdict_unclear">Incerto</string>
     <string name="community_bootloop_warning">Relatos da comunidade indicam que pelo menos um desses aplicativos pode causar um bootloop.</string>
-    <string name="show_whats_sent">Mostrar o que foi enviado</string>
-    <string name="whats_sent_title">O que foi enviado</string>
+    <string name="show_whats_sent">Mostrar o que é enviado</string>
+    <string name="whats_sent_title">O que é enviado</string>
     <string name="whats_sent_description">Este é um exemplo dos relatórios que o Canta envia. Para baixar as pontuações da comunidade, o Canta também envia sua ROM e sua versão principal. Nenhuma outra informação sobre o seu celular é enviada.</string>
     <string name="privacy_policy">Política de privacidade</string>
     <string name="analytics_section">Análise de pacotes</string>
@@ -132,7 +132,7 @@
     <string name="confirm_uninstall_description">Se deve ou não mostrar a caixa de diálogo para confirmar a ação de desinstalação.</string>
     <string name="select_all">Selecionar todos</string>
     <string name="select_all_tip">Toque em %1$d mais vezes para habilitar a funcionalidade selecionar tudo.</string>
-    <string name="select_all_enabled">Selecionar tudo foi habilitado para o tipo de filtro "Recomendado".</string>
+    <string name="select_all_enabled">Selecionar tudo foi habilitado para o tipo de filtro \"Recomendado\".</string>
     <string name="reset_to_factory_version">Redefinir para a versão de fábrica</string>
     <string name="import_preset">Importar predefinição</string>
     <string name="import_preset_description">Importar uma predefinição da área de transferência ou colar texto JSON diretamente.</string>
@@ -181,7 +181,7 @@
     <string name="bloat_list_url">URL da lista de aplicativos desnecessários</string>
     <string name="bloat_list_url_description">De onde obter as etiquetas e descrições.</string>
     <string name="allow_unsafe_selections">Permitir seleções não seguras</string>
-    <string name="allow_unsafe_uninstalls_description">Se permitir a seleção de aplicativos marcados como inseguros (aplicar predefinições ignora isso já).</string>
+    <string name="allow_unsafe_uninstalls_description">Se deve ser permitido selecionar aplicativos marcados como inseguros (a aplicação de predefinições já contorna essa restrição).</string>
     <string name="donate">Doar</string>
     <string name="canta_donate_request">Está gostando do Canta? Ele foi criado no meu tempo livre com a privacidade em mente - sem anúncios, sem rastreamento. Se você achar útil, considere apoiar seu desenvolvimento!</string>
     <string name="success">Sucesso %1$s!</string>
