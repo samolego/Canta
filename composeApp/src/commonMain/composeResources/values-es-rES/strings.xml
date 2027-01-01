@@ -79,7 +79,7 @@
     <string name="canta_description">Canta es un desinstalador de código abierto que usa Shizuku para eliminar aplicaciones del sistema y de usuario. Te permite limpiar tu dispositivo como quieras y sin usar un PC.\n\nAgradecimiento especial a %1$s.\nCanta no sería lo mismo sin su trabajo.</string>
     <string name="search_apps">Buscar aplicaciones</string>
     <string name="auto_update_bloat_list">Actualizar automáticamente la lista de aplicaciones innecesarias</string>
-    <string name="auto_update_bloat_list_description">Obtener automáticamente la información actualizada sobre las aplicaciones innecesarias. Esto garantiza que los distintivos y las descripciones de las aplicaciones estén actualizados.</string>
+    <string name="auto_update_bloat_list_description">Obtener automáticamente la información actualizada sobre las aplicaciones innecesarias. Esto garantiza que las etiquetas y las descripciones de las aplicaciones estén actualizados.</string>
     <string name="settings">Ajustes</string>
     <string name="confirm_uninstall">Confirmar las desinstalaciones</string>
     <string name="app_version">Versión de la aplicación: %1$s</string>
@@ -139,7 +139,7 @@
     <string name="clipboard">Portapapeles</string>
     <string name="import_preset_clipboard_description">Importar preajuste desde el portapapeles. Asegúrate de haber copiado un archivo JSON de preajuste de Canta válido.</string>
     <string name="paste_preset_json">Pegar JSON del preajuste</string>
-    <string name="paste_preset_json_here">Pega aquí el JSON del preajuste ...</string>
+    <string name="paste_preset_json_here">Pega aquí el JSON del preajuste...</string>
     <string name="import_button">Importar</string>
     <string name="create_preset">Crear preajuste</string>
     <string name="edit_preset">Editar preajuste</string>
@@ -184,9 +184,9 @@
     <string name="allow_unsafe_uninstalls_description">Indica si se permite seleccionar aplicaciones marcadas como no seguras (al aplicar preajustes esto ya se omite).</string>
     <string name="donate">Donar</string>
     <string name="canta_donate_request">¿Te gusta Canta? Lo he creado en mi tiempo libre pensando en la privacidad: sin anuncios ni seguimiento. Si te resulta útil, ¡considera apoyar el desarrollo!</string>
-    <string name="success">¡Operación realizada correctamente %1$s!</string>
+    <string name="success">¡Operación realizada correctamente: %1$s!</string>
     <string name="hide_success_dialog">Ocultar el aviso de que la operación se realizó correctamente</string>
-    <string name="hide_success_dialog_description">Oculta el aviso de que la operación se realizó correctamente después de desinstalar/reinstalar.</string>
+    <string name="hide_success_dialog_description">Oculta el aviso de que la operación se realizó correctamente después de desinstalar / reinstalar.</string>
     <string name="auth_required">Se requiere autenticación</string>
     <string name="auth_required_description">Esta acción requiere privilegios más altos.</string>
     <string name="require_auth_setting_desc">Requerir autenticación para desinstalar o reinstalar aplicaciones.</string>
