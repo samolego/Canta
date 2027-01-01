@@ -1,11 +1,13 @@
 package io.github.samolego.canta.core.adb
 
 import io.github.samolego.canta.core.DeviceUser
+import io.github.samolego.canta.core.HelperCommands
+import io.github.samolego.canta.core.helperCommand
+import io.github.samolego.canta.core.helperOperation
 import io.github.samolego.canta.generated.resources.Res
 import io.github.samolego.canta.packages.AppIcon
 import io.github.samolego.canta.packages.HelperFraming
 import io.github.samolego.canta.packages.OperationResult
-import io.github.samolego.canta.packages.isValidPackageName
 import io.github.samolego.canta.packages.PROTOCOL_VERSION
 import io.github.samolego.canta.packages.PackageDetails
 import io.github.samolego.canta.packages.PackageDetailsList
@@ -24,7 +26,7 @@ class IconStreamException(cause: Throwable) : Exception("Icon stream failed: $ca
  * Drives the on-device helper (the `:helper` module): a dex-only APK run as
  * the shell user via `app_process`, which reads, uninstalls and reinstalls
  * packages through the framework's `PackageManager`/`PackageInstaller`, with
- * the same code the Android app runs through Shizuku.
+ * the same code the Android app runs through Shizuku or as root.
  *
  * The bundled APK is pushed to [REMOTE_PATH] only when the copy on the device
  * is missing or its SHA-256 differs from [AdbHelperArtifact.SHA256].
@@ -36,9 +38,6 @@ class AdbHelper(private val transport: AdbTransport) {
     companion object {
         private const val TAG = "AdbHelper"
         const val REMOTE_PATH = "/data/local/tmp/canta-helper.apk"
-        private const val MAIN_CLASS = "io.github.samolego.canta.helper.Main"
-        /** Package names per helper run; keeps commands well under adbd's length limits. */
-        private const val OPERATION_CHUNK_SIZE = 50
         /**
          * `st_mode` for the pushed file: regular file (`S_IFREG`, octal
          * 0100000) with rw-r--r-- (octal 0644). adbd expects the file type
@@ -131,44 +130,21 @@ class AdbHelper(private val transport: AdbTransport) {
 
     /** Uninstalls [packageNames] for the user; one result per package, as each completes. */
     fun uninstall(packageNames: List<String>, resetToFactory: Boolean): Flow<OperationResult> =
-        operate(if (resetToFactory) "uninstall --reset" else "uninstall", packageNames)
+        operate(HelperCommands.uninstall(resetToFactory), packageNames)
 
     /** Reinstalls [packageNames] for the user; one result per package, as each completes. */
-    fun reinstall(packageNames: List<String>): Flow<OperationResult> = operate("reinstall", packageNames)
+    fun reinstall(packageNames: List<String>): Flow<OperationResult> =
+        operate(HelperCommands.REINSTALL, packageNames)
 
-    /**
-     * Runs a package [command] in chunks of [OPERATION_CHUNK_SIZE] names and
-     * streams its results. Every package gets exactly one result: invalid
-     * names and packages the helper never reported on count as failed.
-     */
-    private fun operate(command: String, packageNames: List<String>): Flow<OperationResult> = flow {
-        val (valid, invalid) = packageNames.partition(::isValidPackageName)
-        invalid.forEach { emit(failed(it, "Invalid package name")) }
-        if (valid.isEmpty()) return@flow
-        if (!ensureInstalled()) {
-            valid.forEach { emit(failed(it, "Helper unavailable")) }
-            return@flow
-        }
-        for (chunk in valid.chunked(OPERATION_CHUNK_SIZE)) {
-            val pending = chunk.toMutableSet()
-            try {
-                transport.shellLines(helperCommand("$command ${chunk.joinToString(" ")}")).collect { line ->
-                    val result = runCatching { HelperFraming.decodeLine(OperationResult.serializer(), line) }.getOrNull()
-                    if (result != null && pending.remove(result.packageName)) emit(result)
-                }
-            } catch (e: Exception) {
-                LogUtils.e(TAG, "Helper '$command' failed", e)
-                installMutex.withLock { installed = false }
-            }
-            pending.forEach { emit(failed(it, "No result from helper")) }
-        }
-    }
+    private fun operate(command: String, packageNames: List<String>): Flow<OperationResult> = helperOperation(
+        command = command,
+        packageNames = packageNames,
+        prepare = ::ensureInstalled,
+        onFailure = { installMutex.withLock { installed = false } },
+        run = { arguments -> transport.shellLines(helperCommand(arguments)) },
+    )
 
-    private fun failed(packageName: String, message: String) =
-        OperationResult(packageName, success = false, status = OperationResult.STATUS_NO_RESULT, message = message)
-
-    private fun helperCommand(command: String) =
-        "CLASSPATH=$REMOTE_PATH app_process /system/bin $MAIN_CLASS --user $userId $command"
+    private fun helperCommand(arguments: String) = helperCommand(REMOTE_PATH, userId, arguments)
 
     private suspend fun <T> runCommand(command: String, serializer: KSerializer<T>): T? {
         if (!ensureInstalled()) return null

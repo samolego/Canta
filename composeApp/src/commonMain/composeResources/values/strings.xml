@@ -207,6 +207,21 @@
     <string
         name="shizuku_requirement_description"
     >Canta uses Shizuku to uninstall apps without requiring root access. Shizuku provides a secure way to access system-level SDKs.</string>
+    <string name="use_root_instead">Use root instead</string>
+    <string name="try_root_again">Try root again</string>
+    <string name="use_shizuku">Use Shizuku</string>
+    <string name="checking_root">Waiting for root access…</string>
+    <!-- Also shown in a toast, which fits about 65 characters. -->
+    <string name="root_denied">Couldn't use root. Allow it for Canta in your root manager.</string>
+    <string name="root_helper_failed">Root works, but Canta couldn't use it. See the logs.</string>
+    <string name="root_failed">Couldn't use root</string>
+    <string
+        name="root_failed_description"
+    >Canta is set to use root, but that didn't work. No apps were changed. Try root again, or use Shizuku.</string>
+    <string name="use_root">Use root</string>
+    <string
+        name="use_root_description"
+    >Change apps with root access instead of Shizuku. Needs a rooted device.</string>
     <string name="commits_url">Commits URL</string>
     <string
         name="commits_url_description"

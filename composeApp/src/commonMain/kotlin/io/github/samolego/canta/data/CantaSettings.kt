@@ -6,6 +6,8 @@ import io.github.samolego.canta.data.proto.AppSettingsProto
 import io.github.samolego.canta.data.proto.PendingUninstallProto
 import io.github.samolego.canta.data.proto.ProtoBlobStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -41,6 +43,14 @@ class CantaSettings(storage: AppBlobStorage) {
     val hideSuccessDialogFlow = field { it.hideSuccessDialog }
     val authEnabledFlow = field { it.authEnabled }
     val analyticsEnabledFlow = field { it.analyticsEnabled }
+
+    /**
+     * Unlike the other settings, a choice that can't be saved still applies until Canta restarts:
+     * otherwise apps would be changed through the access the user just decided against.
+     */
+    private val useRoot = MutableStateFlow(store.state.value.useRoot)
+    val useRootFlow: Flow<Boolean> = useRoot.asStateFlow()
+
     val onboardingVersionFlow = field { it.onboardingVersion }
     val pendingRebootFlow: Flow<List<PendingUninstallProto>> = field { it.pendingReboot }
 
@@ -53,6 +63,11 @@ class CantaSettings(storage: AppBlobStorage) {
     suspend fun setHideSuccessDialog(hide: Boolean) = update { it.copy(hideSuccessDialog = hide) }
     suspend fun setAuthEnabled(enabled: Boolean) = update { it.copy(authEnabled = enabled) }
     suspend fun setAnalyticsEnabled(enabled: Boolean) = update { it.copy(analyticsEnabled = enabled) }
+
+    suspend fun setUseRoot(enabled: Boolean) {
+        useRoot.value = enabled
+        update { it.copy(useRoot = enabled) }
+    }
 
     /** Saved together, so the onboarding can't count as done without the choice made in it. */
     suspend fun setOnboardingResult(version: Int, analyticsEnabled: Boolean) =

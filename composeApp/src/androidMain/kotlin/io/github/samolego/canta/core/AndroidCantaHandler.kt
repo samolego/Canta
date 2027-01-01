@@ -7,8 +7,10 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import io.github.samolego.canta.core.root.RootHelper
 import io.github.samolego.canta.core.shizuku.ShizukuPermission
 import io.github.samolego.canta.core.shizuku.ShizukuServices
+import io.github.samolego.canta.data.CantaSettings
 import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.packages.OperationResult
 import io.github.samolego.canta.packages.PackageDetails
@@ -31,6 +33,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
@@ -38,10 +42,12 @@ import kotlin.math.roundToInt
 
 /**
  * Android [CantaHandler]: reads packages in-process and changes them through
- * Shizuku, with the same [PackageOperations] the ADB helper uses.
+ * Shizuku, with the same [PackageOperations] the ADB helper uses, or, if the
+ * user chose root access, by running that helper through `su` ([RootHelper]).
  */
 class AndroidCantaHandler(
     private val context: Context,
+    private val settings: CantaSettings,
     /** Asks for access to the app list where the ROM requires it; returns once answered. */
     private val requestAppListAccess: suspend () -> Unit,
 ) : CantaHandler {
@@ -56,6 +62,8 @@ class AndroidCantaHandler(
     private val packageManager: PackageManager get() = context.packageManager
 
     private val operations by lazy { PackageOperations(ShizukuServices, context) }
+
+    private val rootHelper = RootHelper(context)
 
     /**
      * Runs the hundreds of package reads and icon renders. Not
@@ -83,6 +91,18 @@ class AndroidCantaHandler(
 
     override val isAuthorized: Boolean
         get() = ShizukuPermission.isCantaAuthorized()
+
+    override val supportsRoot: Boolean
+        get() = true
+
+    override suspend fun usesRoot(): Boolean = settings.useRootFlow.first()
+
+    override suspend fun checkRoot(): RootAccess = rootHelper.check()
+
+    override suspend fun requestRoot(): RootAccess =
+        checkRoot().also { if (it == RootAccess.Granted) settings.setUseRoot(true) }
+
+    override suspend fun stopUsingRoot() = settings.setUseRoot(false)
 
     override val privilegeStatus: PrivilegeStatus
         get() = ShizukuPermission.privilegeStatus(packageManager)
@@ -122,10 +142,16 @@ class AndroidCantaHandler(
         packageManager.getInfoForPackage(packageName)?.applicationInfo?.canResetToFactory == true
 
     override fun uninstallApps(packageNames: List<String>, resetToFactory: Boolean): Flow<OperationResult> =
-        flow { packageNames.forEach { emit(operations.uninstall(it, resetToFactory)) } }.flowOn(Dispatchers.IO)
+        flow {
+            if (usesRoot()) emitAll(rootHelper.uninstall(packageNames, resetToFactory))
+            else packageNames.forEach { emit(operations.uninstall(it, resetToFactory)) }
+        }.flowOn(Dispatchers.IO)
 
     override fun reinstallApps(packageNames: List<String>): Flow<OperationResult> =
-        flow { packageNames.forEach { emit(operations.reinstall(it)) } }.flowOn(Dispatchers.IO)
+        flow {
+            if (usesRoot()) emitAll(rootHelper.reinstall(packageNames))
+            else packageNames.forEach { emit(operations.reinstall(it)) }
+        }.flowOn(Dispatchers.IO)
 
     override suspend fun requestAuthorization() {
         val deferred = CompletableDeferred<Boolean>()
@@ -134,7 +160,7 @@ class AndroidCantaHandler(
                 deferred.complete(result == PackageManager.PERMISSION_GRANTED)
             }
         }
-        deferred.await()
+        if (deferred.await()) stopUsingRoot()
     }
 
     /**

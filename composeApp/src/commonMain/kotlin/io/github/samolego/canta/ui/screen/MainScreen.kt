@@ -45,6 +45,7 @@ import io.github.samolego.canta.ui.component.fab.PresetEditFAB
 import io.github.samolego.canta.ui.navigation.Screen
 import io.github.samolego.canta.ui.dialog.DeviceChooserDialog
 import io.github.samolego.canta.ui.dialog.OperationIncompleteDialog
+import io.github.samolego.canta.ui.dialog.CheckingRootDialog
 import io.github.samolego.canta.ui.dialog.ShizukuRequirementDialog
 import io.github.samolego.canta.ui.dialog.SuccessDialog
 import io.github.samolego.canta.ui.dialog.UninstallAppsDialog
@@ -211,7 +212,10 @@ private fun MainDialogs(
             isReinstall = dialog.isReinstall,
             onDismissRequest = mainViewModel::dismissDialog,
         )
-        MainDialog.ShizukuSetup -> ShizukuRequirementDialog(
+        MainDialog.CheckingRoot -> CheckingRootDialog(onCancel = mainViewModel::dismissDialog)
+        is MainDialog.ShizukuSetup -> ShizukuRequirementDialog(
+            setup = dialog,
+            onTryRoot = mainViewModel::tryRoot,
             onClose = mainViewModel::onShizukuSetupClosed,
             handler = handler,
             platform = platform,

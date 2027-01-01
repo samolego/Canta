@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -59,6 +60,7 @@ import io.github.samolego.canta.generated.resources.preview_scores_description
 import io.github.samolego.canta.generated.resources.auto_update_bloat_list_description
 import io.github.samolego.canta.generated.resources.bloat_list_url
 import io.github.samolego.canta.generated.resources.bloat_list_url_description
+import io.github.samolego.canta.generated.resources.checking_root
 import io.github.samolego.canta.generated.resources.click_to_expand
 import io.github.samolego.canta.generated.resources.commits_url
 import io.github.samolego.canta.generated.resources.commits_url_description
@@ -78,6 +80,8 @@ import io.github.samolego.canta.generated.resources.settings
 import io.github.samolego.canta.generated.resources.share_package_data
 import io.github.samolego.canta.generated.resources.share_package_data_description
 import io.github.samolego.canta.generated.resources.show_whats_sent
+import io.github.samolego.canta.generated.resources.use_root
+import io.github.samolego.canta.generated.resources.use_root_description
 import io.github.samolego.canta.ui.dialog.ShareDataConfirmDialog
 import io.github.samolego.canta.ui.dialog.TelemetryPreviewDialog
 import io.github.samolego.canta.ui.component.SettingsItem
@@ -98,6 +102,10 @@ fun SettingsScreen(
     deviceUsers: List<DeviceUser> = emptyList(),
     selectedUserId: Int? = null,
     onUserSelected: (Int) -> Unit = {},
+    supportsRoot: Boolean = false,
+    /** Root access is being tried, which may be waiting for the user. */
+    enablingRoot: Boolean = false,
+    onUseRootChange: (Boolean) -> Unit = {},
     fakeScores: Boolean = false,
     onFakeScoresChange: (Boolean) -> Unit = {},
     previewScores: Boolean = false,
@@ -108,6 +116,7 @@ fun SettingsScreen(
     val allowUnsafe by settingsViewModel.allowUnsafeUninstalls.collectAsStateWithLifecycle()
     val hideSuccessDialog by settingsViewModel.hideSuccessDialog.collectAsStateWithLifecycle()
     val authEnabled by settingsViewModel.authEnabled.collectAsStateWithLifecycle()
+    val useRoot by settingsViewModel.useRoot.collectAsStateWithLifecycle()
     val bloatListUrl by settingsViewModel.bloatListUrl.collectAsStateWithLifecycle()
     val commitsUrl by settingsViewModel.commitsUrl.collectAsStateWithLifecycle()
     var advancedSettingsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -174,6 +183,16 @@ fun SettingsScreen(
                     }
                 },
             )
+            if (supportsRoot) {
+                SwitchSettingsItem(
+                    title = stringResource(Res.string.use_root),
+                    description = stringResource(if (enablingRoot) Res.string.checking_root else Res.string.use_root_description),
+                    icon = Icons.Default.Tag,
+                    checked = useRoot,
+                    enabled = !enablingRoot,
+                    onCheckedChange = onUseRootChange,
+                )
+            }
             HorizontalDivider(modifier = Modifier.padding(16.dp))
 
             Text(

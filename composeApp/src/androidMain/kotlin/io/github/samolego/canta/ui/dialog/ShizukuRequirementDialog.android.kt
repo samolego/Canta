@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import io.github.samolego.canta.core.CantaHandler
 import io.github.samolego.canta.core.CantaPlatform
+import io.github.samolego.canta.ui.viewmodel.MainDialog
 import io.github.samolego.canta.generated.resources.Res
 import io.github.samolego.canta.generated.resources.enable_usb_debugging
 import io.github.samolego.canta.util.LogUtils
@@ -15,6 +16,8 @@ private const val TAG = "ShizukuRequirementDialog"
 
 @Composable
 actual fun ShizukuRequirementDialog(
+    setup: MainDialog.ShizukuSetup,
+    onTryRoot: () -> Unit,
     onClose: (shouldProceed: Boolean) -> Unit,
     handler: CantaHandler,
     platform: CantaPlatform,
@@ -26,6 +29,8 @@ actual fun ShizukuRequirementDialog(
         false
     }
     ShizukuRequirementDialogContent(
+        setup = setup,
+        onTryRoot = onTryRoot,
         onClose = onClose,
         handler = handler,
         platform = platform,

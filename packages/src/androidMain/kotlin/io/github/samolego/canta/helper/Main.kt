@@ -27,12 +27,17 @@ import java.util.concurrent.Executors
 import kotlin.system.exitProcess
 
 /**
- * Entry point of the on-device ADB helper, started by desktop/web Canta:
+ * Entry point of the on-device helper, a privileged process started with
  *
  *     CLASSPATH=<apk> app_process /system/bin io.github.samolego.canta.helper.Main [--user <id>] <command>
  *
- * It runs as the shell user with the real Android framework, so labels and
- * icons come from [PackageManager] exactly as on the Android build. Results
+ * Desktop/web Canta starts it over ADB as the shell user, from the APK the
+ * `:helper` module builds. The Android app starts it through `su` as root,
+ * from its own installed APK. Callers refer to this class by name
+ * (`HELPER_MAIN_CLASS`), so don't move or rename it.
+ *
+ * It uses the real Android framework, so labels and icons come from
+ * [PackageManager] exactly as on the Android build. Results
  * go to stdout as one [HelperFraming] line per message; diagnostics go to
  * stderr, so stdout only ever carries protocol data.
  *
@@ -178,8 +183,8 @@ object Main {
     }
 
     /**
-     * The helper already runs as the shell user: system services are used
-     * directly, acting on user [userId].
+     * The helper already runs as the shell user or root: system services are
+     * used directly, acting on user [userId].
      */
     private class DirectServices(override val userId: Int) : SystemServices {
         @SuppressLint("PrivateApi")

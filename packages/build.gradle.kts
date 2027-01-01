@@ -8,7 +8,8 @@ plugins {
 
 /*
  * Device package model and operations shared by the Android app (in-process,
- * through Shizuku), the on-device ADB helper (via app_process) and the
+ * through Shizuku), the on-device helper (via app_process, over ADB or as
+ * root from the Android app) and the
  * desktop/web clients (decoding the helper's protobuf output).
  */
 kotlin {

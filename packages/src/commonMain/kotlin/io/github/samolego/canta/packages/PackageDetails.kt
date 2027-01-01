@@ -8,8 +8,8 @@ import kotlinx.serialization.protobuf.ProtoNumber
 
 /**
  * Bumped whenever the helper's commands or messages change incompatibly.
- * The helper artifact is re-pushed by checksum anyway; this is reported by
- * the helper's `version` command for diagnostics.
+ * The helper artifact is re-pushed by checksum anyway. The helper's `version`
+ * command prints exactly this number: the Android app's root check relies on it.
  */
 const val PROTOCOL_VERSION = 4
 

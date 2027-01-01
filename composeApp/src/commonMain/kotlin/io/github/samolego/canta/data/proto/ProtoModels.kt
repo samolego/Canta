@@ -34,6 +34,8 @@ data class AppSettingsProto(
     @ProtoNumber(11) val analyticsEnabled: Boolean = false,
     @ProtoNumber(12) val onboardingVersion: Int = 0,
     @ProtoNumber(13) val pendingReboot: List<PendingUninstallProto> = emptyList(),
+    /** Android only: change apps through `su` instead of Shizuku. */
+    @ProtoNumber(14) val useRoot: Boolean = false,
 )
 
 /**

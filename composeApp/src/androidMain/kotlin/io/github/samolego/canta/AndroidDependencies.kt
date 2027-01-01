@@ -26,6 +26,6 @@ fun provideAndroidDependencies(context: Context, platform: AndroidCantaPlatform)
         },
         platform = platform,
         platformName = "android",
-        handler = { AndroidCantaHandler(appContext, platform::requestAppListAccess) },
+        handler = { settings -> AndroidCantaHandler(appContext, settings, platform::requestAppListAccess) },
     )
 }

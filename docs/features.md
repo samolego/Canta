@@ -18,7 +18,7 @@ Canta calls Android System APIs directly to uninstall apps, similar to how ADB d
 ### System Requirements
 * Android 9.0 (SDK 28) or higher
 * No root required
-* Elevates permissions using [Shizuku](https://shizuku.rikka.app/)
+* Elevates permissions using [Shizuku](https://shizuku.rikka.app/), or [root access](/install#rooted-devices) if you prefer it on a rooted device
 
 ## Cool Features
 
