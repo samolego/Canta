@@ -34,6 +34,7 @@ description: Usage instructions for Canta.
 
 ::: info
 You will need to grant Shizuku access for Canta upon first uninstallation.
+On a rooted device, you can [use root instead](/install#rooted-devices).
 :::
 
 ### 4. Confirm Uninstallation

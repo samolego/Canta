@@ -41,6 +41,7 @@ class CantaSettings(storage: AppBlobStorage) {
     val hideSuccessDialogFlow = field { it.hideSuccessDialog }
     val authEnabledFlow = field { it.authEnabled }
     val analyticsEnabledFlow = field { it.analyticsEnabled }
+    val useRootFlow = field { it.useRoot }
     val onboardingVersionFlow = field { it.onboardingVersion }
     val pendingRebootFlow: Flow<List<PendingUninstallProto>> = field { it.pendingReboot }
 
@@ -53,6 +54,8 @@ class CantaSettings(storage: AppBlobStorage) {
     suspend fun setHideSuccessDialog(hide: Boolean) = update { it.copy(hideSuccessDialog = hide) }
     suspend fun setAuthEnabled(enabled: Boolean) = update { it.copy(authEnabled = enabled) }
     suspend fun setAnalyticsEnabled(enabled: Boolean) = update { it.copy(analyticsEnabled = enabled) }
+
+    suspend fun setUseRoot(useRoot: Boolean) = update { it.copy(useRoot = useRoot) }
 
     /** Saved together, so the onboarding can't count as done without the choice made in it. */
     suspend fun setOnboardingResult(version: Int, analyticsEnabled: Boolean) =

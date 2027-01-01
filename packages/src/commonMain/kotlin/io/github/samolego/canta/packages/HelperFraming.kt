@@ -5,6 +5,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlin.io.encoding.Base64
 
+/** The helper's entry point, for `app_process`; lives in this module's Android sources. */
+const val HELPER_MAIN_CLASS = "io.github.samolego.canta.helper.Main"
+
 /**
  * Line framing for helper output: each message is written to stdout as one
  * line of base64-encoded protobuf. Text framing is required because some ADB

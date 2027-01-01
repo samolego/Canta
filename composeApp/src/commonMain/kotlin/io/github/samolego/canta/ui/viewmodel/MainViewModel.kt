@@ -10,6 +10,7 @@ import io.github.samolego.canta.core.CantaDevice
 import io.github.samolego.canta.core.CantaHandler
 import io.github.samolego.canta.core.CantaPlatform
 import io.github.samolego.canta.core.DeviceDiscovery
+import io.github.samolego.canta.core.RootAccess
 import io.github.samolego.canta.data.CantaSettings
 import io.github.samolego.canta.generated.resources.Res
 import io.github.samolego.canta.generated.resources.auth_required
@@ -17,9 +18,13 @@ import io.github.samolego.canta.generated.resources.auth_required_description
 import io.github.samolego.canta.generated.resources.cannot_uninstall_canta
 import io.github.samolego.canta.generated.resources.device_unreachable
 import io.github.samolego.canta.ui.AppsType
+import io.github.samolego.canta.ui.dialog.failureMessage
 import io.github.samolego.canta.ui.dialog.message
 import io.github.samolego.canta.util.Verdict
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 
@@ -33,14 +38,27 @@ sealed interface MainDialog {
     ) : MainDialog
     data class Success(val count: Int, val isReinstall: Boolean) : MainDialog
     data class OperationIncomplete(val succeeded: Int, val unconfirmedPackages: List<String>, val isReinstall: Boolean) : MainDialog
-    data object ShizukuSetup : MainDialog
+    /** Trying the chosen root access; keeps the selection from changing meanwhile. */
+    data object CheckingRoot : MainDialog
+    /** Nothing can be changed yet: set up Shizuku, or use root access instead. */
+    data class ShizukuSetup(
+        /** Root access is chosen but didn't work this time. */
+        val rootLost: Boolean = false,
+        val checkingRoot: Boolean = false,
+        /** Why root access didn't work, if it was tried. */
+        val rootFailure: RootAccess? = null,
+    ) : MainDialog
     data class DeviceChooser(val devices: List<CantaDevice> = emptyList(), val isLoading: Boolean = false) : MainDialog
 }
+
+private val MainDialog?.isCheckingRoot: Boolean
+    get() = this is MainDialog.CheckingRoot || (this is MainDialog.ShizukuSetup && checkingRoot)
 
 /**
  * Drives the main screen's flows: connecting to a device and the
  * authorize → confirm → authenticate → uninstall/reinstall sequence, exposing
- * the current step as [dialog].
+ * the current step as [dialog]. Also runs the settings' root switch, as it
+ * tries root access the same way.
  */
 class MainViewModel(
     private val handler: CantaHandler,
@@ -55,6 +73,13 @@ class MainViewModel(
     /** What to do once the pending connection/authorization succeeds. */
     private var afterConnect: (suspend () -> Unit)? = null
 
+    /** The running root check, wherever it was started from. */
+    private var rootCheck: Job? = null
+
+    /** Whether the settings switch is waiting for root access. */
+    var enablingRoot by mutableStateOf(false)
+        private set
+
     init {
         if (handler.requiresDeviceSelection && !handler.isAuthorized) {
             openDeviceChooser { appList.loadApps() }
@@ -64,6 +89,8 @@ class MainViewModel(
     }
 
     fun dismissDialog() {
+        // So that root access granted later changes nothing and can't start what was just dismissed.
+        if (dialog.isCheckingRoot) rootCheck?.cancel()
         dialog = null
         afterConnect = null
     }
@@ -71,21 +98,39 @@ class MainViewModel(
     /** The FAB: uninstall ([AppsType.INSTALLED]) or reinstall the selected apps. */
     fun applyToSelected(type: AppsType) {
         viewModelScope.launch {
-            if (CANTA_PACKAGE_NAME in appList.selectedApps) {
-                platform.showMessage(getString(Res.string.cannot_uninstall_canta))
-                return@launch
-            }
-            whenAuthorized { confirm(type) }
+            if (dialog.isCheckingRoot || refusesSelection()) return@launch
+            // Authorizing can take a while, so look at the selection again after it.
+            whenAuthorized { if (!refusesSelection()) confirm(type) }
         }
+    }
+
+    /** Canta can't change itself; tells the user if it's selected. */
+    private suspend fun refusesSelection(): Boolean {
+        if (CANTA_PACKAGE_NAME !in appList.selectedApps) return false
+        platform.showMessage(getString(Res.string.cannot_uninstall_canta))
+        return true
     }
 
     private suspend fun whenAuthorized(action: suspend () -> Unit) {
         when {
+            handler.usesRoot() -> {
+                rootCheck = currentCoroutineContext().job
+                dialog = MainDialog.CheckingRoot
+                val access = handler.checkRoot()
+                rootCheck = null // This job goes on to change apps, which must not be cancelled.
+                dialog = null
+                if (access == RootAccess.Granted) {
+                    action()
+                } else {
+                    afterConnect = action
+                    dialog = MainDialog.ShizukuSetup(rootLost = true, rootFailure = access)
+                }
+            }
             handler.isAuthorized -> action()
             handler.requiresDeviceSelection -> openDeviceChooser(action)
             else -> {
                 afterConnect = action
-                dialog = MainDialog.ShizukuSetup
+                dialog = MainDialog.ShizukuSetup()
             }
         }
     }
@@ -97,8 +142,49 @@ class MainViewModel(
         if (!proceed || action == null) return
         viewModelScope.launch {
             handler.requestAuthorization()
+            // Not root access: the user just chose Shizuku instead.
             if (handler.isAuthorized) action() else platform.showMessage(getString(Res.string.device_unreachable))
         }
+    }
+
+    /** Tries root access from [MainDialog.ShizukuSetup], continuing with the pending action if it works. */
+    fun tryRoot() {
+        if (dialog !is MainDialog.ShizukuSetup || dialog.isCheckingRoot) return
+        rootCheck?.cancel() // Possibly the settings switch's; this one replaces it.
+        rootCheck = viewModelScope.launch {
+            updateSetup { copy(checkingRoot = true, rootFailure = null) }
+            val access = handler.requestRoot()
+            if (access == RootAccess.Granted) {
+                val action = afterConnect
+                rootCheck = null // This job goes on to change apps, which must not be cancelled.
+                dismissDialog()
+                action?.invoke()
+            } else {
+                updateSetup { copy(checkingRoot = false, rootFailure = access) }
+            }
+        }
+    }
+
+    /** The settings switch; root access is only turned on if it works. */
+    fun setUseRoot(enabled: Boolean) {
+        if (enablingRoot) return
+        rootCheck = viewModelScope.launch {
+            if (!enabled) {
+                handler.stopUsingRoot()
+                return@launch
+            }
+            enablingRoot = true
+            try {
+                val access = handler.requestRoot()
+                if (access != RootAccess.Granted) platform.showMessage(getString(access.failureMessage))
+            } finally {
+                enablingRoot = false
+            }
+        }
+    }
+
+    private fun updateSetup(update: MainDialog.ShizukuSetup.() -> MainDialog.ShizukuSetup) {
+        (dialog as? MainDialog.ShizukuSetup)?.let { dialog = it.update() }
     }
 
     private suspend fun confirm(type: AppsType) {

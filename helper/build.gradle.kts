@@ -6,8 +6,9 @@ plugins {
  * On-device ADB helper. Not a real app: its release APK is only a dex
  * container, run by desktop/web Canta as the shell user through
  *   CLASSPATH=<apk> app_process /system/bin io.github.samolego.canta.helper.Main <command>
- * It is never installed, so it has no manifest entries, resources or signing
- * requirements.
+ * The code, including Main and its keep rule, lives in :packages, as the Android
+ * app runs it too (as root). This APK is never installed, so it has no manifest
+ * entries, resources or signing requirements.
  */
 android {
     namespace = "io.github.samolego.canta.helper"
@@ -25,10 +26,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             // app_process doesn't verify signatures; sign with the debug key
             // only so the APK is a well-formed, reproducible artifact.
             signingConfig = signingConfigs.getByName("debug")

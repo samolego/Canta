@@ -14,7 +14,7 @@ import java.lang.reflect.InvocationTargetException
 /**
  * Uninstalls and reinstalls apps through the framework's package installer,
  * with [services] providing privileged access (Shizuku in the app, direct in
- * the ADB helper). Calls block until the installer reports back; run them
+ * the helper). Calls block until the installer reports back; run them
  * off the main thread.
  */
 class PackageOperations(

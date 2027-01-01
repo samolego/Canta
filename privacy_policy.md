@@ -2,7 +2,7 @@
 
 ## Introduction
 This Privacy Policy describes how Canta ("we", "our", or "app") handles information.
-Canta is a FOSS (Free and Open Source Software) debloater app powered by Shizuku that allows users to uninstall applications without root access.
+Canta is a FOSS (Free and Open Source Software) debloater app powered by Shizuku that allows users to uninstall applications without root access. On rooted devices, root access can optionally be used instead of Shizuku.
 
 ## Information Collection and Use
 Canta does not collect any personal information, and it has no accounts or tracking.
@@ -52,6 +52,7 @@ The next time you open Canta you can copy it, open a prefilled GitHub issue with
 Canta requires the following permissions:
 
 - **Shizuku API access**: Required to perform app uninstallation functions without root access. The Shizuku API allows Canta to execute commands with elevated privileges.
+- **Root access** (optional): On rooted devices, you can choose to use root access instead of Shizuku. Canta only asks for it if you choose so, and uses it only to uninstall and reinstall applications.
 - **Package visibility**: Required to see and interact with other installed applications on your device.
 
 These permissions are used solely for the core functionality of the app and not for data collection.

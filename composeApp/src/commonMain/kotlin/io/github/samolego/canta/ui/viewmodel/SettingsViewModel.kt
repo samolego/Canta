@@ -37,6 +37,8 @@ class SettingsViewModel(
     val hideSuccessDialog = settingsStore.hideSuccessDialogFlow.state(false)
     val authEnabled = settingsStore.authEnabledFlow.state(false)
 
+    val useRoot = settingsStore.useRootFlow.state(false)
+
     val analyticsEnabled = settingsStore.analyticsEnabledFlow.state(false)
 
     /** Null until the stored settings have loaded, so the UI doesn't flash the wrong screen. */

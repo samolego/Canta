@@ -36,7 +36,7 @@ Don't want to download and have a data USB cable and a Chromium-based browser? T
 Canta allows you to **uninstall pre-installed or user apps without root**, by leveraging [Shizuku](https://shizuku.rikka.app/).  
 It integrates with the [Universal Debloat List](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/) to provide safe recommendations.
 
-- ✅ No root required  
+- ✅ No root required (but on rooted devices, root can be used instead of Shizuku)  
 - ✅ Detects previously uninstalled apps (even across reinstalls)  
 - ✅ Works on Android **9.0+ (SDK 28+)**
 - ⚠️ No *permanent* bricking (If you uninstall **critical apps**, you can experience bootloop and have to **factory reset**!)
@@ -69,6 +69,10 @@ You can verify the authenticity of downloaded APKs using this SHA-256 certificat
       * note: **Android 16** might need [forked version](https://github.com/thedjchi/Shizuku)
 * install Canta
 * select an app and click the trash button
+
+**Rooted device?** You don't need Shizuku: allow root for Canta in your root manager (Magisk, KernelSU, APatch ...)
+and choose *Use root instead* when Canta asks for Shizuku. You can change this later in the settings.
+Canta also works with [Sui](https://github.com/RikkaApps/Sui), if you have it installed.
 
 
 ## Translations

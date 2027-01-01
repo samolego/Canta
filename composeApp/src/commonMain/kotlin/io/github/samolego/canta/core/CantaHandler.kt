@@ -7,7 +7,8 @@ import io.github.samolego.canta.util.DeviceContext
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Status of the privileged runtime (Shizuku / Sui on Android).
+ * Status of the privileged runtime (Shizuku / Sui on Android). Doesn't cover
+ * direct root access, which can only be tried; see [RootAccess].
  */
 enum class PrivilegeStatus {
     /** Privileged runtime is running and Canta is authorized. */
@@ -88,7 +89,7 @@ data class DeviceUser(
 
 /** How the user picks the device Canta manages. */
 enum class DeviceDiscovery {
-    /** Always the local device (Android, through Shizuku). */
+    /** Always the local device (Android, through Shizuku or root access). */
     None,
 
     /** Canta lists reachable devices itself (desktop, through ADB). */
@@ -103,7 +104,7 @@ enum class DeviceDiscovery {
  * operations: loading installed/uninstalled apps and uninstalling/reinstalling.
  *
  * Each target provides its own implementation:
- *  - Android: powered by Shizuku + hidden API bypass.
+ *  - Android: powered by Shizuku + hidden API bypass, or by root access.
  *  - Desktop: powered by ADB (dadb).
  *  - Web/WASM: powered by WebUSB (ya-webadb).
  *
@@ -111,6 +112,10 @@ enum class DeviceDiscovery {
  * answered, not when the command was merely dispatched.
  */
 interface CantaHandler {
+    /**
+     * Whether the device is connected (desktop, web) or Shizuku authorized
+     * Canta (Android). Says nothing about root access; see [usesRoot].
+     */
     val isAuthorized: Boolean
 
     /** State of the privileged runtime; only meaningful on Android (Shizuku). */
@@ -190,8 +195,28 @@ interface CantaHandler {
      * Requests authorization from the privileged runtime (Android: the
      * Shizuku permission prompt). Only used where [deviceDiscovery] is
      * [DeviceDiscovery.None].
+     * If it is granted, Canta also stops using root access.
      */
     suspend fun requestAuthorization() {}
+
+    /** Whether the user can choose root access instead of the privileged runtime (Android). */
+    val supportsRoot: Boolean
+        get() = false
+
+    /**
+     * Whether the user chose root access. Apps are then changed through it
+     * whatever [isAuthorized] says, so call [checkRoot] before every batch.
+     */
+    suspend fun usesRoot(): Boolean = false
+
+    /** Tries root access, which may make the root manager ask the user. Changes nothing. */
+    suspend fun checkRoot(): RootAccess = RootAccess.Denied
+
+    /** Like [checkRoot], but if it works, root access is used from now on ([usesRoot]). */
+    suspend fun requestRoot(): RootAccess = RootAccess.Denied
+
+    /** Goes back to the privileged runtime. */
+    suspend fun stopUsingRoot() {}
 
     /** How the device is chosen; see [DeviceDiscovery]. */
     val deviceDiscovery: DeviceDiscovery

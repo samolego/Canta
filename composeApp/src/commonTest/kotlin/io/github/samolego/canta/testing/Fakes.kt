@@ -6,6 +6,7 @@ import io.github.samolego.canta.core.CantaHandler
 import io.github.samolego.canta.core.CantaPlatform
 import io.github.samolego.canta.core.DeviceConnectionFailure
 import io.github.samolego.canta.core.DeviceDiscovery
+import io.github.samolego.canta.core.RootAccess
 import io.github.samolego.canta.data.CantaSettings
 import io.github.samolego.canta.data.app.AppInfo
 import io.github.samolego.canta.data.bloat.BloatRepository
@@ -46,7 +47,24 @@ class FakeHandler(
     var context: DeviceContext? = null
     var key: String? = "local"
 
+    override var supportsRoot = false
+    var useRoot = false
+    /** Answers [checkRoot] and [requestRoot]; a test can hold it back. */
+    var onCheckRoot: suspend () -> RootAccess = { RootAccess.Denied }
+    /** What [requestAuthorization] leaves [authorized] at; null changes nothing. */
+    var authorizationAnswer: Boolean? = null
+
     override val isAuthorized get() = authorized
+    override suspend fun usesRoot() = useRoot
+    override suspend fun checkRoot() = onCheckRoot()
+    override suspend fun requestRoot() = checkRoot().also { if (it == RootAccess.Granted) useRoot = true }
+    override suspend fun stopUsingRoot() {
+        useRoot = false
+    }
+    override suspend fun requestAuthorization() {
+        authorizationAnswer?.let { authorized = it }
+        if (authorized) stopUsingRoot()
+    }
     override var lastConnectionFailure: DeviceConnectionFailure? = null
 
     override suspend fun loadApps() = apps

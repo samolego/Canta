@@ -71,6 +71,14 @@ class ProtoModelsTest {
     }
 
     @Test
+    fun useRootIsField14AndOffInOlderFiles() {
+        val decoded = ProtoBuf.decodeFromByteArray(AppSettingsProto.serializer(), bytes(0x70, 0x01))
+        assertEquals(AppSettingsProto(useRoot = true), decoded)
+        assertContentEquals(bytes(0x70, 0x01), ProtoBuf.encodeToByteArray(AppSettingsProto.serializer(), decoded))
+        assertEquals(false, ProtoBuf.decodeFromByteArray(AppSettingsProto.serializer(), settingsBytes).useRoot)
+    }
+
+    @Test
     fun pendingEntryWithoutNewFieldsDecodesWithDefaults() {
         // pkg (1) = "p", boot_id (2) = "b": an entry written before survived/fingerprint existed
         val old = bytes(0x0A, 0x01, 0x70, 0x12, 0x01, 0x62)
